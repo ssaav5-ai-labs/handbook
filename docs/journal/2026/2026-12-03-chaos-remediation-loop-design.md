@@ -34,3 +34,8 @@ Nothing ran yet.
 ## Next
 - Build it through the ADR-0038 phase 2 path (Claude Code on the devbox delegating to `opencode run`), starting with steps 1 to 4.
 - Game day: three cycles, then the report and a blog draft.
+
+## Update: ADR-0038 phase 2 gate run (17:55)
+- I set up the devbox `agent` user (how-to steps 1 to 5 and 9) from my own shell. Two snags: `ssh debian@<ip>` skips the `~/.ssh/homelab` key (use `ssh devbox`), and pasting a block that starts with `sudo -iu agent` swallows the rest of the paste.
+- Claude, over Remote Control as `agent`, did steps 6 to 8 and every Verify check with nothing pasted by me: `gh`, `kubectl`, `jq` and OpenCode 1.19.3 in `~/.local/bin`, five clones in `~/work`, the delegation config (0 `ask` rules), read-only RBAC confirmed, no access to `/home/debian` or Docker, all 10 Argo CD apps Synced/Healthy, and a read-only `opencode run` answered through the gateway (`code` alias). Gate passed.
+- Fixes: the delegation script now also allows `~/work/**` (the devbox's repo folder) as an external directory, and the how-to lists `jq` and the OpenCode install location.
