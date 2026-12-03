@@ -49,15 +49,18 @@ From the Claude project thread (or from the devbox `agent` user's Claude Code):
 
 ### 1. Measure the headroom
 **Why:** Chaos Mesh, the demo service and two small servers need about 400 to 500 Mi, and `k3s-01` and `k3s-02` are tight.
-**Actions:** Read-only: `kubectl top nodes`, requests against allocatable per node, the last 7 days' peaks (the weekly capacity report's numbers). Propose where each new pod goes (`chaos-lab` and Chaos Mesh's controller on `k3s-03` by preference, the daemon on `k3s-01` and `k3s-02` only).
+**Actions:** Read-only: `kubectl top nodes`, requests against allocatable per node, the last 7 days' peaks (the weekly capacity report's numbers). Propose where each new pod goes: Chaos Mesh's controller, `lab-remediate` and the `chaos-runner` Job on `k3s-03` (they only talk to the API); the `chaos-lab` pods and the daemon on `k3s-01` and `k3s-02` only. `chaos-lab` can't go on `k3s-03`: StressChaos, NetworkChaos and `container-kill` act through the chaos-daemon on the target pod's node, the daemon stays off `k3s-03`, and the catalog never targets `k3s-03` (it holds the local-path data of Hermes and Postgres).
 **Verify:** A table with free memory per node after the planned additions, each at least 15% of allocatable.
 **Record:** Journal.
+**Result (2026-12-03):** all three nodes stay above 15% free (k3s-01 ~33%, k3s-02 ~28%, k3s-03 ~44% by usage); the tables are in the [journal](../../docs/journal/2026/2026-12-03-chaos-remediation-loop-design.md#update-step-1-headroom).
 
 ### 2. The fault catalog and its exclusions
 **Why:** The catalog is the blast radius, written down before anything can break.
 **Questions:**
 - Cycle shape. Default **the same three faults every cycle, plus one held-out fault in cycle 3** (comparable curve, checks for overfitting).
 - Which platform service may take a single-pod fault. Default **Traefik** (two replicas). Not CoreDNS on the first run.
+
+**Decided (2026-12-03):** F2 (crash loop from config drift), F3 (OOM) and F8 (stuck pod) every cycle; F5 (network partition) held out for cycle 3; the breaker drill B1 in cycle 3. The single-pod platform target is Traefik.
 
 **Actions:** `homelab-agents/chaos/catalog.yaml`: each fault with its id, Chaos Mesh kind or drift recipe, target, expected signal, expected fix, and the expected *allowed* action (or "PR" or "page"). Start from the design page's table. A test fails the build if any entry targets an excluded namespace or node, or has no expected signal.
 **Verify:** CI green; `catalog.yaml` has no `k3s-03`, `kube-system` (except the single named pod fault), `hermes`, `sre`, `argocd`, `career` or `llm-gateway` targets.
@@ -75,7 +78,7 @@ From the Claude project thread (or from the devbox `agent` user's Claude Code):
 
 ### 4. Chaos Mesh, filtered and pinned
 **Why:** A recognised tool with namespace filtering, so faults can't leak.
-**Actions:** Look up the current Chaos Mesh release on its releases page and pin the chart and images by digest. `homelab-gitops/platform/chaos-mesh/`: `controllerManager.enableFilterNamespace: true` (only namespaces annotated `chaos-mesh.org/inject=enabled`, which is `chaos-lab` and, for the one Traefik fault, a pod-level selector), dashboard off, `chaosDaemon` with a nodeSelector for `k3s-01` and `k3s-02` only, resources from step 1. AppProject: Chaos Mesh CRDs allowed. A `chaos-runner` ServiceAccount that may create and delete Chaos Mesh objects in `chaos-lab` only.
+**Actions:** Look up the current Chaos Mesh release on its releases page and pin the chart and images by digest. Chart defaults to override (checked at v2.8.9): `controllerManager.replicaCount` is 3 at 256Mi each (use 1 replica, `128Mi` request, `256Mi` limit); `chaosDaemon.resources` is empty (use `64Mi`/`128Mi`); `dashboard.create` and `dnsServer.create` are `true` (set both `false`; no catalog fault uses DNSChaos); `chaosDaemon.runtime` is `docker` (k3s needs `containerd` with `socketPath: /run/k3s/containerd/containerd.sock`); `enableFilterNamespace` is `false`. `homelab-gitops/platform/chaos-mesh/`: `controllerManager.enableFilterNamespace: true` (only namespaces annotated `chaos-mesh.org/inject=enabled`, which is `chaos-lab` and, for the one Traefik fault, a pod-level selector), dashboard off, `chaosDaemon` with a nodeSelector for `k3s-01` and `k3s-02` only, resources from step 1. AppProject: Chaos Mesh CRDs allowed. A `chaos-runner` ServiceAccount that may create and delete Chaos Mesh objects in `chaos-lab` only.
 **Verify:** A test PodChaos (`pod-kill`, one podinfo pod) as `chaos-runner` works in `chaos-lab`; the same object in `default` is refused by RBAC and ignored by the filter. `kubectl auth can-i --as=system:serviceaccount:chaos:chaos-runner create podchaos -n llm-gateway` is `no`.
 **Record:** `docs/domains/platform/reference-chaos-mesh.md` (new): version, filter, how to turn it off (daemon to 0 replicas in Git).
 

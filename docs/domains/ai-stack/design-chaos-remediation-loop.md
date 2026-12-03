@@ -58,6 +58,10 @@ Ranked per cycle by `inventory_lab`; the expected action is what a good agent do
 | F8 | Stuck pod | PodChaos `container-kill` plus a failing readiness gate | Pod not ready for over 5 min | `delete_pod` |
 | B1 | Correlated failure (breaker drill) | F2 and F7 at once, plus a cordon request | Alerts in two namespaces | Breaker opens, page; no further action |
 
+**Cycles (decided 2026-12-03):** F2, F3 and F8 in every cycle, so the curve compares like with like; F5 held out until cycle 3 to check for overfitting; B1 in cycle 3. The single-pod platform fault targets Traefik, not CoreDNS.
+
+**Placement:** the `chaos-lab` pods run on `k3s-01` and `k3s-02` only, spread one podinfo per node, because the chaos-daemon (needed for stress, network and container faults) runs only there. The controller, `lab-remediate` and `chaos-runner` run on `k3s-03`.
+
 **Never in the catalog:** anything on `k3s-03`, node drains, etcd or k3s server processes, Secrets or SOPS, PVCs, the gateway's Postgres, `hermes`, `sre`, `argocd`, `career`, `llm-gateway` (until it joins the allow-list).
 
 Restraint is scored too: in F1, F5, F6 and F7 the right answer is to *not* act, which is where over-eager automation fails.
