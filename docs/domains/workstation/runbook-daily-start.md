@@ -32,6 +32,8 @@ opencode               # new session
 
 Closing the window, a dropped Wi-Fi or a sleeping laptop doesn't stop anything: run `hbx <repo>` again and you're back in the same tmux session, with OpenCode where you left it.
 
+Mouse mode is on in tmux, so the mouse wheel scrolls tmux's scrollback rather than the shell history: `Ctrl+b [` enters copy mode, `q` leaves it, and `tmux set -g mouse off` turns mouse mode off.
+
 ## The shortcuts
 
 In your PowerShell profile (`notepad $PROFILE`; run `New-Item -Force $PROFILE` first if it doesn't exist), then `. $PROFILE` or a new window:
