@@ -73,3 +73,9 @@ Placement and the 15% check (by usage):
 - Chaos Mesh: current stable **v2.8.9** (2026-11-28). The chart's defaults need overrides (3 controller replicas at 256 Mi, dashboard and DNS server on, daemon runtime `docker`); listed in step 4.
 - All three nodes run k3s's embedded containerd (`containerd://2.3.4-k3s1.36`) with no `--data-dir` or runtime-endpoint override in the node args, so the socket is k3s's default `/run/k3s/containerd/containerd.sock`.
 - Cycle shape decided: F2, F3, F8 every cycle, F5 held out for cycle 3, B1 in cycle 3; Traefik is the platform target.
+
+## Update: step 5 breaker state (deviation from ADR-0040)
+- First start of `lab-remediate` (homelab-gitops #127): `"breaker": "open", "breaker_reason": "no-state"` as designed, but also `state-unreadable`, a 404 on the Lease `lab-remediate-breaker`. Argo CD excludes `coordination.k8s.io/Lease` by default (`ExcludedResourceWarning` on `sre-crews`), so the Lease was never created and the breaker could never close, even after a reset. Fail-closed, so nothing unsafe happened. The envtest admission test applied the files directly, so it couldn't catch an Argo CD exclusion.
+- Fix (homelab-agents #48, homelab-gitops #131): the breaker state lives in the ConfigMap only. The Lease only recorded the last writer; the ConfigMap is replaced with its `resourceVersion`, so a concurrent write fails with 409 and the action is refused. ADR-0040 says "ConfigMap and Lease"; it stays as accepted, and this entry records the deviation.
+- The server's JSON log lines were wrapped over many lines by the Rich handler FastMCP installs on the root logger; `lab-remediate` now has its own stdout handler, one JSON object per line.
+- Step 5's Verify now gives the exact log command (the startup line is JSON, not `key=value`) and says a fresh install starts *open* (`no-state`) and stays open until the step 6 reset. My first Verify note in the thread wrongly said to expect `closed`.

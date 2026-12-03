@@ -47,7 +47,7 @@ Put the action on the **unattended** path only if all of these hold; otherwise i
 ### 2. RBAC: the narrowest Role (homelab-gitops)
 - One ServiceAccount per server (`lab-actions`, `lab-remediate`), never shared.
 - **Namespaced writes** go in a Role in the target namespace, kept with that namespace's app (for example `platform/chaos-lab/lab-remediate-rbac.yaml`, `platform/llm-gateway/lab-actions-rbac.yaml`), not in `platform/sre-crews`: the `agents` AppProject can't deploy into other namespaces, and the Role should disappear with the namespace.
-- Use `resourceNames` whenever the object is known (the `chaos-lab` Application, the breaker's Lease and ConfigMap).
+- Use `resourceNames` whenever the object is known (the `chaos-lab` Application, the breaker's ConfigMap). Don't put state in a Lease: Argo CD excludes Leases by default, so Git can't create one.
 - **Reads** come from the shared read-only `hermes-reader` ClusterRole (bind it, don't write a new cluster-wide read role). No secrets, no configmaps, no exec, ever.
 - No `create` unless the action is creating something; state objects come from Git, so a fresh install starts in its safe state.
 

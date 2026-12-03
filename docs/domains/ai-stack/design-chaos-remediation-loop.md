@@ -69,7 +69,7 @@ Restraint is scored too: in F1, F5, F6 and F7 the right answer is to *not* act, 
 ## Remediation policy (ADR-0040)
 - Actions: `delete_pod`, `restart_workload`, `sync_app`, `cordon_node`/`uncordon_node`. All reversible, none changes desired state.
 - Rate limits: 1 per target per 15 min, 3 per hour overall, 1 node action per hour.
-- Breaker opens on: two failed verifications in a row, any rate limit hit, more than one node `NotReady`, alerts in more than two namespaces. Fails closed (missing state means open). Only a human resets it, through a click-gated `lab-actions` call.
+- Breaker opens on: two failed verifications in a row, any rate limit hit, more than one node `NotReady`, alerts in more than two namespaces. Fails closed (missing state means open). Only a human resets it, through a click-gated `lab-actions` call. The state lives in one ConfigMap in `sre` (Git holds it empty), written with its `resourceVersion` so concurrent writers get a 409; no Lease, because Argo CD excludes Leases by default.
 - Modes: `off`, `shadow`, `armed`.
 
 ## Scorecard (per fault, 100 points)
