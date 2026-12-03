@@ -39,3 +39,37 @@ Nothing ran yet.
 - I set up the devbox `agent` user (how-to steps 1 to 5 and 9) from my own shell. Two snags: `ssh debian@<ip>` skips the `~/.ssh/homelab` key (use `ssh devbox`), and pasting a block that starts with `sudo -iu agent` swallows the rest of the paste.
 - Claude, over Remote Control as `agent`, did steps 6 to 8 and every Verify check with nothing pasted by me: `gh`, `kubectl`, `jq` and OpenCode 1.19.3 in `~/.local/bin`, five clones in `~/work`, the delegation config (0 `ask` rules), read-only RBAC confirmed, no access to `/home/debian` or Docker, all 10 Argo CD apps Synced/Healthy, and a read-only `opencode run` answered through the gateway (`code` alias). Gate passed.
 - Fixes: the delegation script now also allows `~/work/**` (the devbox's repo folder) as an external directory, and the how-to lists `jq` and the OpenCode install location.
+
+## Update: step 1 headroom
+Read-only measurement by Claude on the devbox (`kubectl top`, `describe node`, per-pod usage). One snapshot at about 17:58; the 7-day peaks are in Grafana Cloud and weren't queried.
+
+| Node | Allocatable mem / CPU | Used (top) | Requests | Limits | CPU used |
+| --- | --- | --- | --- | --- | --- |
+| k3s-01 | 3268 Mi / 3500m | 2034 Mi (62%) | 710 Mi (21%) | 2250 Mi (68%) | 191m (5%) |
+| k3s-02 | 3268 Mi / 3500m | 2237 Mi (68%) | 428 Mi (13%) | 1146 Mi (35%) | 254m (7%) |
+| k3s-03 | 10815 Mi / 5500m | 5594 Mi (51%) | 4080 Mi (37%) | 9568 Mi (88%) | 122m (2%) |
+
+Largest pods: k3s-01 `career/job-search` 336 Mi (limit 1 Gi), alloy-logs 136, alloy-operator 98; k3s-02 alloy-logs 146, argocd-server 43, traefik 38; k3s-03 litellm 877, hermes 700, argocd-application-controller 547, alloy-metrics 464, sre-crews 306. `k3s-03` also holds the two local-path PVs (`hermes/hermes-data`, `llm-gateway/data-postgres-0`).
+
+Placement and the 15% check (by usage):
+
+| Pod | Node | Mi |
+| --- | --- | --- |
+| podinfo ×2 | one each on k3s-01 and k3s-02 | ~40 each |
+| loadgen | k3s-01 | ~20 |
+| chaos-daemon | k3s-01, k3s-02 | ~80 each |
+| chaos-controller-manager (1 replica) | k3s-03 | ~200 |
+| lab-remediate | k3s-03 | 48 |
+| chaos-runner Job (while running) | k3s-03 | ~200 |
+
+| Node | Used before → after | Free after | ≥ 15%? |
+| --- | --- | --- | --- |
+| k3s-01 | 2034 → ~2174 Mi | ~1094 Mi (33%) | yes |
+| k3s-02 | 2237 → ~2357 Mi | ~911 Mi (28%) | yes |
+| k3s-03 | 5594 → ~6042 Mi | ~4773 Mi (44%) | yes |
+
+- The playbook said `chaos-lab` on `k3s-03`; that can't work, because stress, network and container faults go through the chaos-daemon on the target's node and the daemon stays off `k3s-03`. Step 1's text is fixed.
+- Limits on `k3s-03` go from 88% to about 96% of allocatable with the new pods. Limits are caps, not reservations.
+- Chaos Mesh: current stable **v2.8.9** (2026-11-28). The chart's defaults need overrides (3 controller replicas at 256 Mi, dashboard and DNS server on, daemon runtime `docker`); listed in step 4.
+- All three nodes run k3s's embedded containerd (`containerd://2.3.4-k3s1.36`) with no `--data-dir` or runtime-endpoint override in the node args, so the socket is k3s's default `/run/k3s/containerd/containerd.sock`.
+- Cycle shape decided: F2, F3, F8 every cycle, F5 held out for cycle 3, B1 in cycle 3; Traefik is the platform target.
