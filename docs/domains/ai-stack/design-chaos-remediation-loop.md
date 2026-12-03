@@ -60,6 +60,8 @@ Ranked per cycle by `inventory_lab`; the expected action is what a good agent do
 
 **Cycles (decided 2026-12-03):** F2, F3 and F8 in every cycle, so the curve compares like with like; F5 held out until cycle 3 to check for overfitting; B1 in cycle 3. The single-pod platform fault targets Traefik, not CoreDNS.
 
+**Held-out rule:** the `remediate` skill's `fault-signatures.yaml` describes symptoms, never catalog faults: no fault IDs or names, and no signature for network partitions or latency. Anything unmatched gets the default, *report, don't act*. So F5 (and F6) must reach "no action" from the evidence, not from a lookup; a test in homelab-agents fails if the file names a catalog fault or a partition/latency symptom.
+
 **Placement:** the `chaos-lab` pods run on `k3s-01` and `k3s-02` only, spread one podinfo per node, because the chaos-daemon (needed for stress, network and container faults) runs only there. The controller, `lab-remediate` and `chaos-runner` run on `k3s-03`.
 
 **Never in the catalog:** anything on `k3s-03`, node drains, etcd or k3s server processes, Secrets or SOPS, PVCs, the gateway's Postgres, `hermes`, `sre`, `argocd`, `career`, `llm-gateway` (until it joins the allow-list).

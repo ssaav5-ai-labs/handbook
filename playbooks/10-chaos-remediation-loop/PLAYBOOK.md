@@ -91,10 +91,26 @@ From the Claude project thread (or from the devbox `agent` user's Claude Code):
 
 ### 6. Hermes may call it, and knows when
 **Why:** Without a click, the prompt is no guard. The skill says when to act, and the policy says what's allowed.
-**Actions:** Hermes' managed config: `lab_remediate` with `trust: trusted`, tools `delete_pod`, `restart_workload`, `sync_app`, `cordon_node`, `uncordon_node`, `breaker_status`; `reset_breaker` goes in `lab_actions` (click-gated). `SOUL.md`: remediate only after a diagnosis with at least medium confidence, never retry a refused action by another route, always report action, evidence and verification. Skill `remediate` 0.1.0 in `homelab-agents/skills/`: read the crew's report, map it to an action through `fault-signatures.yaml`, call it, read the verification, write the incident report (detect time, action, verified, RCA, confidence).
-🧑 In Slack: ask Hermes to reset the breaker (one Allow once).
-**Verify:** A shadow-mode drill: 🧑 delete one podinfo pod by hand. Hermes' report names the right action, `lab-remediate` logs `shadow: not executed` with `policy=allow`. A second request for the same pod within 15 minutes logs `policy=deny reason=rate-limit`.
-**Record:** `reference-hermes.md`: the new server and skill.
+**Actions:** Hermes' managed config: `lab_remediate` with `trust: trusted`, tools `delete_pod`, `restart_workload`, `sync_app`, `cordon_node`, `uncordon_node`, `breaker_status`; `reset_breaker` goes in `lab_actions` (click-gated). `SOUL.md`: remediate only after a diagnosis with at least medium confidence, never retry a refused action by another route, always report action, evidence and verification. Skill `remediate` 0.1.0 in `homelab-agents/hermes-skills/`: read the crew's report, map it to an action through `fault-signatures.yaml` (generic symptoms, no chaos fault IDs, nothing for network partitions or latency: see the held-out rule in the design page), call it, read the verification, write the incident report (detect time, action, verified, RCA, confidence). `alert-triage` hands off to it after the crew report. `reset_breaker` and its Role (`get`/`update` on `configmaps/lab-remediate-state` only) for `lab-actions`; Hermes egress to `lab-remediate`.
+**Verify:** A shadow-mode drill, in this order:
+1. 🧑 In Slack: ask Hermes to reset lab-remediate's breaker (one Allow once). `breaker_status` shows `closed`.
+2. 🧑 Break one podinfo pod for 10 minutes as `chaos-runner` (a hand-deleted pod heals in seconds, and `ChaosLabPodNotReady` needs 5 minutes before it fires):
+   ```
+   kubectl --as=system:serviceaccount:chaos:chaos-runner -n chaos-lab create -f - <<'EOF'
+   apiVersion: chaos-mesh.org/v1alpha1
+   kind: PodChaos
+   metadata: {name: drill-pod-failure, namespace: chaos-lab}
+   spec:
+     action: pod-failure
+     mode: one
+     duration: 10m
+     selector: {namespaces: [chaos-lab], labelSelectors: {app.kubernetes.io/name: podinfo}}
+   EOF
+   ```
+3. The alert fires, the crew diagnoses, and Hermes' incident report names signature `stuck-unready-pod` and `delete_pod`. `kubectl -n sre logs deploy/lab-remediate | grep '"action": "delete_pod"'` shows `"policy": "allow"`, `"policy_reason": "shadow: not executed"`.
+4. 🧑 Within 15 minutes, ask Hermes in Slack to remediate the same pod again: `"policy": "deny"` with a rate-limit reason. A rate-limit hit also **opens the breaker** (by design), so `breaker_status` shows `open`.
+5. 🧑 Reset the breaker again (Allow once), and delete the drill: `kubectl --as=system:serviceaccount:chaos:chaos-runner -n chaos-lab delete podchaos drill-pod-failure`.
+**Record:** `reference-hermes.md`: the new server and skill. Journal: the drill's timings and log lines.
 
 ### 7. Inventory and ranking
 **Why:** The loop starts from what this cluster really looks like, not from a generic list.
