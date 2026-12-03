@@ -32,7 +32,7 @@ opencode               # new session
 
 Closing the window, a dropped Wi-Fi or a sleeping laptop doesn't stop anything: run `hbx <repo>` again and you're back in the same tmux session, with OpenCode where you left it.
 
-tmux is set up for the terminal's own scrollback: mouse mode is off and tmux doesn't use the alternate screen (`~/.tmux.conf`, written when the container is created), so the mouse wheel and drag-to-select use Windows Terminal's scrollback and clipboard as if tmux weren't there. Split panes (`Ctrl+b %`, `Ctrl+b "`) would interleave in that scrollback, so keep one pane per window. `Ctrl+b [` still enters tmux's copy mode (`q` leaves it). In a container created before this setting, run the `printf ... > ~/.tmux.conf` line from `.devcontainer/devbox/devcontainer.json` once, then `tmux source ~/.tmux.conf`, detach (`Ctrl+b d`) and run `hbx <repo>` again (the scrollback change applies when tmux attaches).
+Mouse mode is on in tmux, so the mouse wheel scrolls tmux's history (press `q` or start typing to return to the prompt). Hold **Shift** while dragging for a normal Windows Terminal selection, and copy it as usual; a drag without Shift is a tmux selection, which copies only into tmux's buffer and jumps back to the prompt. `tmux set -g mouse off` turns mouse mode off for the session. In a container created before this setting, run the `printf ... > ~/.tmux.conf` line from `.devcontainer/devbox/devcontainer.json` once, then `tmux set -gu terminal-overrides`, `tmux source ~/.tmux.conf`, detach (`Ctrl+b d`) and run `hbx <repo>` again.
 
 ## The shortcuts
 
