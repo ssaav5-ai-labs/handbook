@@ -8,7 +8,7 @@ status: active
 visibility: public
 reuse: lab-specific
 created: 2026-10-23
-updated: 2026-11-20
+updated: 2026-12-03
 related: [index.md, ../../../playbooks/00-workstation-knowledge/PLAYBOOK.md, ../../../playbooks/02c-devbox/PLAYBOOK.md, ../../decisions/0033-dev-containers-on-a-devbox-vm.md, ../ai-stack/runbook-gateway-fallback.md]
 ---
 
@@ -32,7 +32,7 @@ opencode               # new session
 
 Closing the window, a dropped Wi-Fi or a sleeping laptop doesn't stop anything: run `hbx <repo>` again and you're back in the same tmux session, with OpenCode where you left it.
 
-Mouse mode is on in tmux, so the mouse wheel scrolls tmux's scrollback rather than the shell history: `Ctrl+b [` enters copy mode, `q` leaves it, and `tmux set -g mouse off` turns mouse mode off.
+tmux is set up for the terminal's own scrollback: mouse mode is off and tmux doesn't use the alternate screen (`~/.tmux.conf`, written when the container is created), so the mouse wheel and drag-to-select use Windows Terminal's scrollback and clipboard as if tmux weren't there. Split panes (`Ctrl+b %`, `Ctrl+b "`) would interleave in that scrollback, so keep one pane per window. `Ctrl+b [` still enters tmux's copy mode (`q` leaves it). In a container created before this setting, run the `printf ... > ~/.tmux.conf` line from `.devcontainer/devbox/devcontainer.json` once, then `tmux source ~/.tmux.conf`, detach (`Ctrl+b d`) and run `hbx <repo>` again (the scrollback change applies when tmux attaches).
 
 ## The shortcuts
 
