@@ -4,7 +4,7 @@ title: Improve the SRE agents with scored chaos game days, run in three cycles, 
 description: A chaos harness that is independent of the agents inventories the k3s lab, ranks likely failures, injects faults into a sacrificial namespace with Chaos Mesh, scores how Hermes and the crews detected, diagnosed, fixed and verified each one against the known ground truth, and turns the retro into skill, runbook and memory PRs; three cycles give an improvement curve.
 domain: ai-stack
 tags: [chaos-engineering, chaos-mesh, game-day, evals, agents, hermes, crewai, slo, burn-rate, sre, self-improvement]
-status: proposed
+status: accepted
 created: 2026-12-03
 updated: 2026-12-03
 visibility: public
