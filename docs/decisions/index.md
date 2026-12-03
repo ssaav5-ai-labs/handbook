@@ -50,3 +50,5 @@ updated: 2026-11-13
 | [0035](0035-catalog-metadata-from-one-taxonomy-in-git.md) | Teams and products in one taxonomy in Git (Backstage format), stamped onto repos, namespaces, VMs and telemetry | ai-factory | proposed |
 | [0036](0036-job-search-agent-finds-human-applies.md) | Job search: the agent finds and drafts from job-alert emails, never submits; the human applies | career | proposed |
 | [0038](0038-claude-coordinates-changes-gitops-only-write-path.md) | Claude coordinates change work through PRs; Argo CD is the only write path; autonomy set per layer | ai-stack | accepted |
+| [0040](0040-guarded-auto-remediation-with-circuit-breaker.md) | Agents run a few reversible fixes unattended, behind rate limits and a fail-closed circuit breaker (amends 0029) | ai-stack | proposed |
+| [0041](0041-chaos-game-days-score-and-improve-agents.md) | Scored chaos game days in three cycles improve the SRE agents; learnings land as PRs | ai-stack | proposed |
