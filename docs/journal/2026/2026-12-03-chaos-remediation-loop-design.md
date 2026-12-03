@@ -79,3 +79,27 @@ Placement and the 15% check (by usage):
 - Fix (homelab-agents #48, homelab-gitops #131): the breaker state lives in the ConfigMap only. The Lease only recorded the last writer; the ConfigMap is replaced with its `resourceVersion`, so a concurrent write fails with 409 and the action is refused. ADR-0040 says "ConfigMap and Lease"; it stays as accepted, and this entry records the deviation.
 - The server's JSON log lines were wrapped over many lines by the Rich handler FastMCP installs on the root logger; `lab-remediate` now has its own stdout handler, one JSON object per line.
 - Step 5's Verify now gives the exact log command (the startup line is JSON, not `key=value`) and says a fresh install starts *open* (`no-state`) and stays open until the step 6 reset. My first Verify note in the thread wrongly said to expect `closed`.
+
+## Update: step 5 Verify results
+Run by Shawn with his admin kubeconfig as `system:serviceaccount:sre:lab-remediate`, after homelab-gitops #127 synced.
+
+RBAC (`kubectl auth can-i --as=…`), 4 of 4 as expected:
+
+| Check | Result |
+| --- | --- |
+| `delete pods -n chaos-lab` | yes |
+| `delete pods -n hermes` | no |
+| `get secrets -n sre` | no |
+| `patch applications.argoproj.io/hermes -n argocd` | no |
+
+Admission policies (`--dry-run=server`):
+
+| Request | Result |
+| --- | --- |
+| `patch node k3s-01` `{"spec":{"unschedulable":true}}` | allowed: `node/k3s-01 patched` |
+| `patch node k3s-03` `{"spec":{"unschedulable":true}}` | denied: `ValidatingAdmissionPolicy 'lab-remediate-node-guard' with binding 'lab-remediate-node-guard' denied request: lab-remediate may not change node k3s-03 (ADR-0040: never k3s-03)` |
+| `patch node k3s-01` `{"metadata":{"labels":{"x":"1"}}}` | denied: `ValidatingAdmissionPolicy 'lab-remediate-node-guard' with binding 'lab-remediate-node-guard' denied request: lab-remediate may only change spec.unschedulable on a node, not its labels or annotations` |
+| `patch application chaos-lab -n argocd` `{"spec":{"syncPolicy":{"automated":{"selfHeal":true}}}}` | denied: `ValidatingAdmissionPolicy 'lab-remediate-app-guard' with binding 'lab-remediate-app-guard' denied request: lab-remediate may only set .operation on an Application, not change its spec…` (message cut off in the paste) |
+
+- The allowed cordon printed `patched` without kubectl's "(server dry run)" suffix. Checked afterwards: `k3s-01` has no `spec.unschedulable` and there are no node events, so nothing was cordoned.
+- Not run yet: the allowed `.operation` sync dry run on `chaos-lab`, and the startup log line (waits for homelab-agents #48 and homelab-gitops #131, the Lease fix).
