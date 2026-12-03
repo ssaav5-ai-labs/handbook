@@ -6,7 +6,7 @@ domain: ai-stack
 tags: [hermes, agents, slack, grafana-cloud, skills, k3s, argocd]
 status: draft
 created: 2026-11-04
-updated: 2026-11-18
+updated: 2026-12-03
 visibility: public
 reuse: lab-specific
 blog: none
@@ -35,7 +35,8 @@ Hermes is the lab operator assistant: you DM it in Slack, it checks the cluster 
 ## Initial skills
 
 - lab-status: read-only cluster health summary
-- alert-triage: diagnose a Grafana alert with targeted checks
+- alert-triage: diagnose a Grafana alert with targeted checks; 0.3.0 hands off to `remediate` after the crew report
+- remediate (0.1.0, playbook 10 step 6): after a crew diagnosis with medium or high confidence, map the evidence to at most one action through `fault-signatures.yaml` (first match wins, default *report, don't act*), call it on `lab_remediate`, and post an incident report (detected, confidence, signature, action, result, RCA, evidence). The only skill allowed to change the cluster without a click.
 
 ## Alerts
 
@@ -53,11 +54,17 @@ selects the servers a run gets; there is no `cron` toolset flag in v0.22.7.
 | Server | URL | Tools | Trust |
 |---|---|---|---|
 | `crews` | `http://sre-crews.sre.svc:8000/mcp` | `investigate_alert`, `weekly_capacity_report`, `find_runbook` | `untrusted` |
+| `lab_actions` | `http://lab-actions.sre.svc:8000/mcp` | `restart_workload`, `reset_breaker` (closes lab-remediate's breaker) | `untrusted` (Allow once per call) |
+| `lab_remediate` | `http://lab-remediate.sre.svc:8000/mcp` | `delete_pod`, `restart_workload`, `sync_app`, `cordon_node`, `uncordon_node`, `breaker_status` | `trusted` (no click; the server's policy decides, ADR-0040) |
 
 - Trust `untrusted`: every interactive call asks in Slack before running; cron and
   unattended sessions deny the call outright (read-only tools only).
+- Trust `trusted` (only `lab_remediate`): no click. The server refuses anything outside its
+  allow-list (namespace `chaos-lab`, app `chaos-lab`, never `k3s-03`), rate limits and
+  circuit breaker, and in `shadow` mode (the default) it decides and logs but doesn't act.
+  `SOUL.md` limits it to the `remediate` skill. Egress: `allow-egress-lab-remediate`.
 - Auth: `Authorization: Bearer ${CREWS_MCP_TOKEN}` (same value as the crews pod, in
-  `secret.enc.yaml`).
+  `secret.enc.yaml`); `${LAB_ACTIONS_TOKEN}` and `${LAB_REMEDIATE_TOKEN}` likewise.
 - Fallback rule: the `alert-triage` skill (0.2.0) calls `investigate_alert` for
   `warning`/`critical`; if the tool errors, times out or reports "busy", the skill falls
   back to the playbook 06 checks and says the crew was not available.

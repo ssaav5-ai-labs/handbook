@@ -103,3 +103,11 @@ Admission policies (`--dry-run=server`):
 
 - The allowed cordon printed `patched` without kubectl's "(server dry run)" suffix. Checked afterwards: `k3s-01` has no `spec.unschedulable` and there are no node events, so nothing was cordoned.
 - Not run yet: the allowed `.operation` sync dry run on `chaos-lab`, and the startup log line (waits for homelab-agents #48 and homelab-gitops #131, the Lease fix).
+
+## Update: step 5 Verify, last check
+- The allowed sync dry run as `lab-remediate`, `kubectl -n argocd patch application chaos-lab --type=merge -p '{"operation":{"sync":{"revision":"HEAD"}}}' --dry-run=server`, printed `application.argoproj.io/chaos-lab patched`. With the four results above, the admission-policy checks are complete: one allowed cordon, one allowed sync, three denials.
+
+## Update: step 6 plan
+- PRs: homelab-agents #49 (`reset_breaker` in lab-actions, skill `remediate` 0.1.0 + `fault-signatures.yaml`, `alert-triage` 0.3.0), homelab-gitops #132 (Hermes `lab_remediate` trusted, egress, `SOUL.md`, the lab-actions breaker Role).
+- Held-out rule: the signatures describe symptoms, never catalog faults, and have nothing for partitions or latency; unmatched means *report, don't act*. A test enforces it.
+- The playbook's drill (delete a pod by hand) couldn't trigger anything: the pod heals in seconds and `ChaosLabPodNotReady` has `for: 5m`. The drill is now a 10-minute PodChaos `pod-failure` as `chaos-runner`, with the order reset → drill → `policy=allow` + `shadow: not executed` → second ask → `policy=deny` (rate limit, which also opens the breaker) → reset again.
