@@ -27,7 +27,7 @@ ADR-0038 phase 2. A Claude thread starts a Claude Code session on the devbox thr
 | Can change the cluster | `kubectl` + PRs | only by PR to `homelab-gitops`, applied by Argo CD |
 
 ## Prerequisites
-- Playbook 02c is done; you can `ssh debian@192.168.86.214`.
+- Playbook 02c is done; `ssh devbox hostname` (the alias from 02c, key `~/.ssh/homelab`) prints `devbox`. A bare `ssh debian@<devbox-ip>` skips that key and is refused.
 - `homelab-gitops` PR "agent-access" is merged and Argo CD shows `agent-access` Synced.
 - You're on the LAN, with your admin kubeconfig and the password manager.
 
