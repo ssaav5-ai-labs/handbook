@@ -55,11 +55,11 @@ selects the servers a run gets; there is no `cron` toolset flag in v0.22.7.
 |---|---|---|---|
 | `crews` | `http://sre-crews.sre.svc:8000/mcp` | `investigate_alert`, `weekly_capacity_report`, `find_runbook` | `untrusted` |
 | `lab_actions` | `http://lab-actions.sre.svc:8000/mcp` | `restart_workload`, `reset_breaker` (closes lab-remediate's breaker) | `untrusted` (Allow once per call) |
-| `lab_remediate` | `http://lab-remediate.sre.svc:8000/mcp` | `delete_pod`, `restart_workload`, `sync_app`, `cordon_node`, `uncordon_node`, `breaker_status` | `trusted` (no click; the server's policy decides, ADR-0040) |
+| `lab_remediate` | `http://lab-remediate.sre.svc:8000/mcp` | `delete_pod`, `restart_workload`, `sync_app`, `cordon_node`, `uncordon_node`, `breaker_status` | `full` (no click; the server's policy decides, ADR-0040) |
 
 - Trust `untrusted`: every interactive call asks in Slack before running; cron and
   unattended sessions deny the call outright (read-only tools only).
-- Trust `trusted` (only `lab_remediate`): no click. The server refuses anything outside its
+- Trust `full` (only `lab_remediate`): no click. Hermes v0.22.7 has two tiers, `full` and `untrusted`; an unrecognized value (such as `trusted`) falls back to `untrusted` with a warning, and an omitted one means `full`. `full` only skips the approval prompt for write-capable tools; `tools.include` still limits what Hermes sees. The server refuses anything outside its
   allow-list (namespace `chaos-lab`, app `chaos-lab`, never `k3s-03`), rate limits and
   circuit breaker, and in `shadow` mode (the default) it decides and logs but doesn't act.
   `SOUL.md` limits it to the `remediate` skill. Egress: `allow-egress-lab-remediate`.
