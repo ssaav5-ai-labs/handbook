@@ -4,7 +4,7 @@ title: Let agents run a few reversible fixes unattended, behind a policy engine 
 description: A new lab-remediate MCP server lets Hermes run a short allow-list of reversible, drift-free actions without a human click, inside per-target and global rate limits and a circuit breaker that fails closed and pages me; desired-state fixes still go through a PR. Amends ADR-0029.
 domain: ai-stack
 tags: [auto-remediation, circuit-breaker, rate-limit, mcp, hermes, rbac, sre, guardrails, autonomy]
-status: proposed
+status: accepted
 created: 2026-12-03
 updated: 2026-12-03
 visibility: public
