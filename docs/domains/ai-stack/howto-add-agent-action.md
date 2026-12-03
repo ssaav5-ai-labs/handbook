@@ -90,7 +90,7 @@ Rules for these policies:
 ### 4. Wire it up
 - The server's Deployment, Service and NetworkPolicy (ingress only from Hermes; egress only DNS and the API server) in `platform/sre-crews/`.
 - A new server needs a token: 🧑 `openssl rand -hex 32`, then `sops edit` the server's `*-secret.enc.yaml` and Hermes' `secret.enc.yaml` with the same key. The agent never creates or edits an encrypted file; it adds the KSOPS generator to the kustomization *after* the encrypted file exists.
-- Hermes: an egress NetworkPolicy to the server, and the server in `platform/hermes/managed/config.yaml`: `trust: untrusted` for click-gated servers, `trust: trusted` only for `lab-remediate`. `SOUL.md` says when each may be used.
+- Hermes: an egress NetworkPolicy to the server, and the server in `platform/hermes/managed/config.yaml`: `trust: untrusted` for click-gated servers, `trust: full` only for `lab-remediate`. Hermes (v0.22.7) knows only those two values: anything else, `trusted` included, is logged as unrecognized and treated as `untrusted`, and an omitted `trust` means `full`, so always write it. `full` only skips the per-call approval prompt; the `tools.include` list still applies. `SOUL.md` says when each may be used.
 - A new image: after the `homelab-agents` PR merges, read the digest with `scripts/image-digest.sh` and bump `SRE_CREWS_IMAGE` everywhere it appears (`check-versions.sh` fails otherwise). Never type a digest.
 
 ### 5. PRs
