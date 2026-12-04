@@ -110,7 +110,7 @@ The rate-limit check (a second ask within 15 minutes is denied and opens the bre
 ### 7. Inventory and ranking
 **Why:** The loop starts from what this cluster really looks like, not from a generic list.
 **Actions:** Crews server: read-only tool `inventory_lab` (deterministic, like the capacity report). For each workload it reports replicas, probes, PDB, limit against 7-day peak, restarts in 7 days and node spread, then ranks catalog faults by likelihood × impact, with exclusions applied in code. Output is JSON plus a short table.
-**Verify:** The tool's top 5 include at least one fault whose reason cites a real finding (for example a single-replica workload or a limit close to its peak). Excluded targets never appear.
+**Verify:** Unit tests on recorded cluster data: the top 5 include at least one fault whose reason cites a real finding (for example a single-replica workload, restarts, or a limit close to its peak), and excluded targets never appear. After the image rolls out: the crews pod runs the new digest, and Hermes' `crews` MCP connection is healthy again after the rollout's parking window (`revived` in the Hermes log). The live `inventory_lab` call (the real top 5 with Grafana and PDB data) runs as part of step 9's dry run, where the runner calls it anyway.
 **Record:** Design page: the ranking rule.
 
 ### 8. `chaos-runner` and the scorer 🧑
@@ -132,6 +132,7 @@ The rate-limit check (a second ask within 15 minutes is denied and opens the bre
 **Why:** Prove the plumbing before scores count.
 **Actions:** 🧑 `kubectl -n chaos create job dry-1 --from=cronjob/chaos-runner -- --faults F1 --cycle 0`. `lab-remediate` stays in shadow mode.
 **Verify:** The scorecard arrives; the ground truth, detect time and the shadow action are right; the fault was cleaned up; `chaos-lab` is `Healthy`; no other namespace was touched (`kubectl get events -A` in the window).
+The runner's `inventory_lab` output (step 7's live check): the top 5 cite a real finding and no excluded target appears.
 Then the breaker check (moved from step 6): 🧑 within 15 minutes of the dry run's action, ask Hermes in Slack to remediate the same target again. `lab-remediate` logs `"policy": "deny"` with a rate-limit reason, and a rate-limit hit **opens the breaker** (by design), so `breaker_status` shows `open`. 🧑 Reset it (Allow once) before step 10.
 **Record:** Journal: the dry-run scorecard and anything fixed.
 
