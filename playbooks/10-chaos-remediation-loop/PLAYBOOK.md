@@ -115,7 +115,7 @@ The rate-limit check (a second ask within 15 minutes is denied and opens the bre
 
 ### 8. `chaos-runner` and the scorer 🧑
 **Why:** An independent judge. It knows the truth; the agents don't.
-**Actions:** `homelab-agents/chaos/runner/`: `inventory → select → inject → watch → score → retro`.
+**Actions:** the runner in `homelab-agents`: `inventory → select → inject → watch → score → retro`. It lives in the crews package (`crews/src/sre_crews/`, entry point `python -m sre_crews.chaos_runner`), in the sre-crews image like `lab-remediate`, not in `chaos/runner/` as first planned: the image builds from `crews/`, and the runner reuses the catalog copy, the MCP client and the redactor. `chaos/catalog.yaml` stays the source of the catalog.
 - *Preflight*: Hermes has the `lab_remediate` MCP server connected (Hermes parks a server after five failed reconnects, for example during an sre-crews rollout, and re-probes only every 5 minutes), the breaker is closed, and the target is `Healthy`. Otherwise it doesn't inject.
 - *Select* ranks with `inventory_lab`, but ignores restarts that fall inside the runner's own past fault windows (it knows them from its log), so a fault doesn't rank itself up next cycle.
 - *Inject* writes the ground truth (fault id, start time, target) to its own log only, using injections that leave no fingerprint the agents can read (see "Keeping the ground truth hidden" in the design page).
