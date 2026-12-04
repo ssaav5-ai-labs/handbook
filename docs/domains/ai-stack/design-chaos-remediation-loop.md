@@ -9,7 +9,7 @@ created: 2026-12-03
 updated: 2026-12-04
 visibility: public
 reuse: portable
-related: [../../decisions/0040-guarded-auto-remediation-with-circuit-breaker.md, ../../decisions/0041-chaos-game-days-score-and-improve-agents.md, reference-sre-crews.md, reference-hermes.md, ../../decisions/0029-agent-writes-only-through-an-approval-gated-mcp-server.md]
+related: [../../decisions/0040-guarded-auto-remediation-with-circuit-breaker.md, ../../decisions/0041-chaos-game-days-score-and-improve-agents.md, reference-sre-crews.md, reference-hermes.md, ../../decisions/0029-agent-writes-only-through-an-approval-gated-mcp-server.md, runbook-chaos-dry-run.md]
 blog: candidate
 ---
 

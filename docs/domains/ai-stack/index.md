@@ -6,10 +6,10 @@ domain: ai-stack
 tags: [llm, openrouter, litellm, hermes, crewai, langfuse, langsmith, agents]
 status: draft
 created: 2026-10-20
-updated: 2026-11-13
+updated: 2026-12-04
 visibility: public
 reuse: portable
-related: [../../decisions/0008-vendor-neutral-ai-stack.md, ../../decisions/0009-hermes-for-local-automation.md, ../../decisions/0010-langfuse-for-tracing-and-evals.md, ../../decisions/0022-llm-gateway-on-k3s.md, ../../decisions/0023-hermes-on-k3s-pod-as-sandbox.md, ../../decisions/0024-alerts-to-hermes-by-polling-then-in-cluster-webhook.md, ../../decisions/0025-gateway-virtual-keys-with-postgres.md, reference-gateway.md, reference-hermes.md, reference-sre-crews.md, reference-job-search.md, runbook-gateway-fallback.md, runbook-hermes.md, runbook-sre-crews.md, runbook-job-search.md, howto-promote-hermes-skill.md, howto-add-agent-action.md, design-job-search.md]
+related: [../../decisions/0008-vendor-neutral-ai-stack.md, ../../decisions/0009-hermes-for-local-automation.md, ../../decisions/0010-langfuse-for-tracing-and-evals.md, ../../decisions/0022-llm-gateway-on-k3s.md, ../../decisions/0023-hermes-on-k3s-pod-as-sandbox.md, ../../decisions/0024-alerts-to-hermes-by-polling-then-in-cluster-webhook.md, ../../decisions/0025-gateway-virtual-keys-with-postgres.md, reference-gateway.md, reference-hermes.md, reference-sre-crews.md, reference-job-search.md, runbook-gateway-fallback.md, runbook-hermes.md, runbook-sre-crews.md, runbook-job-search.md, runbook-chaos-dry-run.md, howto-promote-hermes-skill.md, howto-add-agent-action.md, design-job-search.md]
 blog: candidate
 ---
 
@@ -84,6 +84,8 @@ Guardrails that matter:
 ### 4. SRE management agents: CrewAI
 
 Two small CrewAI crews run on k3s, called by Hermes as MCP tools ([ADR-0027](../../decisions/0027-crewai-crews-as-mcp-tools.md)). They diagnose alerts and produce weekly capacity reports. See the [SRE crews reference](reference-sre-crews.md) and the [runbook](runbook-sre-crews.md).
+
+Chaos game days score how Hermes, the crews and `lab-remediate` handle injected faults in sacrificial namespaces ([design](design-chaos-remediation-loop.md); [dry-run runbook](runbook-chaos-dry-run.md)).
 
 Reasonable choice: open-source core, role-based crews map naturally to SRE roles (triager, investigator, scribe), and it supports many model providers. To stay portable:
 - Put the real capabilities in **MCP servers and skills** (query metrics, read runbooks). CrewAI only orchestrates them, so moving to LangGraph or another framework later doesn't mean rewriting tools.
