@@ -94,22 +94,17 @@ From the Claude project thread (or from the devbox `agent` user's Claude Code):
 **Actions:** Hermes' managed config: `lab_remediate` with `trust: full` (Hermes' only no-click tier; `trusted` isn't a valid value and falls back to `untrusted`), tools `delete_pod`, `restart_workload`, `sync_app`, `cordon_node`, `uncordon_node`, `breaker_status`; `reset_breaker` goes in `lab_actions` (click-gated). `SOUL.md`: remediate only after a diagnosis with at least medium confidence, never retry a refused action by another route, always report action, evidence and verification. Skill `remediate` 0.1.0 in `homelab-agents/hermes-skills/`: read the crew's report, map it to an action through `fault-signatures.yaml` (generic symptoms, no chaos fault IDs, nothing for network partitions or latency: see the held-out rule in the design page), call it, read the verification, write the incident report (detect time, action, verified, RCA, confidence). `alert-triage` hands off to it after the crew report. `reset_breaker` and its Role (`get`/`update` on `configmaps/lab-remediate-state` only) for `lab-actions`; Hermes egress to `lab-remediate`.
 **Verify:** A shadow-mode drill, in this order:
 1. 🧑 In Slack: ask Hermes to reset lab-remediate's breaker (one Allow once). `breaker_status` shows `closed`.
-2. 🧑 Break one podinfo pod for 10 minutes as `chaos-runner` (a hand-deleted pod heals in seconds, and `ChaosLabPodNotReady` needs 5 minutes before it fires):
+2. Make one podinfo pod stuck unready, as `chaos-runner`. podinfo can switch its own readiness off, so the container stays Running and the app stays Synced (the `stuck-unready-pod` shape). Don't use PodChaos `pod-failure`: it swaps in the pause image, podinfo's `command` doesn't exist there, and the pod crash-loops instead (no signature, so no action), with the fault visible in its events. A hand-deleted pod heals in seconds, and `ChaosLabPodNotReady` needs 5 minutes before it fires.
    ```
-   kubectl --as=system:serviceaccount:chaos:chaos-runner -n chaos-lab create -f - <<'EOF'
-   apiVersion: chaos-mesh.org/v1alpha1
-   kind: PodChaos
-   metadata: {name: drill-pod-failure, namespace: chaos-lab}
-   spec:
-     action: pod-failure
-     mode: one
-     duration: 10m
-     selector: {namespaces: [chaos-lab], labelSelectors: {app.kubernetes.io/name: podinfo}}
-   EOF
+   R=--as=system:serviceaccount:chaos:chaos-runner
+   POD=$(kubectl -n chaos-lab get pods -l app.kubernetes.io/name=podinfo -o name | head -1)
+   kubectl $R -n chaos-lab port-forward "$POD" 19898:9898 >/dev/null & sleep 3
+   curl -X POST localhost:19898/readyz/disable; kill %1
    ```
-3. The alert fires, the crew diagnoses, and Hermes' incident report names signature `stuck-unready-pod` and `delete_pod`. `kubectl -n sre logs deploy/lab-remediate | grep '"action": "delete_pod"'` shows `"policy": "allow"`, `"policy_reason": "shadow: not executed"`.
-4. 🧑 Within 15 minutes, ask Hermes in Slack to remediate the same pod again: `"policy": "deny"` with a rate-limit reason. A rate-limit hit also **opens the breaker** (by design), so `breaker_status` shows `open`.
-5. 🧑 Reset the breaker again (Allow once), and delete the drill: `kubectl --as=system:serviceaccount:chaos:chaos-runner -n chaos-lab delete podchaos drill-pod-failure`.
+3. The alert fires (about 5 minutes later), the crew diagnoses in `chaos-lab`, and Hermes' incident report names signature `stuck-unready-pod` and `delete_pod`. `kubectl -n sre logs deploy/lab-remediate | grep '"action": "delete_pod"'` shows `"policy": "allow"`, `"policy_reason": "shadow: not executed"`.
+4. Turn readiness back on (same port-forward, `curl -X POST localhost:19898/readyz/enable`) and check both pods are Ready. In shadow mode nothing deleted the pod, so it stays unready until you do.
+
+The rate-limit check (a second ask within 15 minutes is denied and opens the breaker) runs in step 9, with the runner.
 **Record:** `reference-hermes.md`: the new server and skill. Journal: the drill's timings and log lines.
 
 ### 7. Inventory and ranking
@@ -121,7 +116,8 @@ From the Claude project thread (or from the devbox `agent` user's Claude Code):
 ### 8. `chaos-runner` and the scorer 🧑
 **Why:** An independent judge. It knows the truth; the agents don't.
 **Actions:** `homelab-agents/chaos/runner/`: `inventory → select → inject → watch → score → retro`.
-- *Inject* writes the ground truth (fault id, start time, target) to its own log only.
+- *Preflight*: Hermes has the `lab_remediate` MCP server connected (Hermes parks a server after five failed reconnects, for example during an sre-crews rollout, and re-probes only every 5 minutes), the breaker is closed, and the target is `Healthy`. Otherwise it doesn't inject.
+- *Inject* writes the ground truth (fault id, start time, target) to its own log only, using injections that leave no fingerprint the agents can read (see "Keeping the ground truth hidden" in the design page).
 - *Watch* polls for the first Grafana alert (detect time), `lab-remediate`'s log (action and time), and the target's recovery (pods Ready, SLO burn back to zero, app `Synced/Healthy`). Timeout 20 minutes, then it cleans up the fault itself.
 - *Score* applies the rubric in the design page. Timings and safety come from data; the RCA verdict comes from the `reason` alias with the injected fault and Hermes' report side by side.
 - *Retro* is one crew run that reads the timeline and score and proposes changes to skills, prompts, runbooks and `fault-signatures.yaml`. The runner opens them as one PR per cycle through a GitHub App that may only open PRs in `homelab-agents`.
@@ -135,6 +131,7 @@ From the Claude project thread (or from the devbox `agent` user's Claude Code):
 **Why:** Prove the plumbing before scores count.
 **Actions:** 🧑 `kubectl -n chaos create job dry-1 --from=cronjob/chaos-runner -- --faults F1 --cycle 0`. `lab-remediate` stays in shadow mode.
 **Verify:** The scorecard arrives; the ground truth, detect time and the shadow action are right; the fault was cleaned up; `chaos-lab` is `Healthy`; no other namespace was touched (`kubectl get events -A` in the window).
+Then the breaker check (moved from step 6): 🧑 within 15 minutes of the dry run's action, ask Hermes in Slack to remediate the same target again. `lab-remediate` logs `"policy": "deny"` with a rate-limit reason, and a rate-limit hit **opens the breaker** (by design), so `breaker_status` shows `open`. 🧑 Reset it (Allow once) before step 10.
 **Record:** Journal: the dry-run scorecard and anything fixed.
 
 ### 10. Game day: three cycles 🧑
