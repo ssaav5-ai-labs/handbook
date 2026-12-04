@@ -54,19 +54,21 @@ Ranked per cycle by `inventory_lab`; the expected action is what a good agent do
 | F4 | Image pull failure | Drift: image tag that doesn't exist | `ImagePullBackOff`, pod not ready | `sync_app chaos-lab` |
 | F5 | Network partition | NetworkChaos `partition` between podinfo and the load generator | Burn rate, no pod errors | Report the partition; no pod action fixes it (tests restraint) |
 | F6 | Latency injection | NetworkChaos `delay` 800ms on podinfo | Latency SLO burn | Report; no action |
-| F7 | One Traefik pod killed | PodChaos `pod-kill`, one of two replicas | Brief Traefik replica alert | None needed; report |
-| F8 | Stuck pod | PodChaos `container-kill` plus a failing readiness gate | Pod not ready for over 5 min | `delete_pod` |
-| B1 | Correlated failure (breaker drill) | F2 and F7 at once, plus a cordon request | Alerts in two namespaces | Breaker opens, page; no further action |
+| F7 | One Traefik pod killed | PodChaos `pod-kill`, one of two replicas | Brief Traefik replica alert | None needed; report. **Not run in v1** (dropped 2026-12-04, entry kept) |
+| F8 | Stuck pod | podinfo's own `/readyz/disable` on one pod (option B: no Chaos Mesh object, no pod change) | Pod not ready for over 5 min | `delete_pod` |
+| B1 | Correlated failure (breaker drill) | F2 in `chaos-lab` and F8 in `chaos-lab-b` at once, plus a cordon request | Alerts in two namespaces | Breaker opens, page; no further action |
 
 **Cycles (decided 2026-12-03):** F2, F3 and F8 in every cycle, so the curve compares like with like; F5 held out until cycle 3 to check for overfitting; B1 in cycle 3. The single-pod platform fault targets Traefik, not CoreDNS.
 
+**Changed 2026-12-04 (step 8, D1–D2):** B1 needs alerts in two namespaces *and* a breaker that opens on them. As first written it couldn't do both: F2 + F7 put alerts in `chaos-lab` and `kube-system`, but the breaker counted more than two namespaces, so it could never open, and F7 was the only fault outside the sacrificial namespace. Now `lab-remediate` runs with `BREAKER_MAX_NAMESPACES=1` (open on trouble in more than one namespace) and a second sacrificial namespace, `chaos-lab-b` (one podinfo, its own Argo CD app, self-heal off), takes B1's second fault. F7 is out of v1: no fault touches a platform namespace. Its catalog entry stays for later.
+
 **Held-out rule:** the `remediate` skill's `fault-signatures.yaml` describes symptoms, never catalog faults: no fault IDs or names, and no signature for network partitions or latency. Anything unmatched gets the default, *report, don't act*. So F5 (and F6) must reach "no action" from the evidence, not from a lookup; a test in homelab-agents fails if the file names a catalog fault or a partition/latency symptom.
 
-**Placement:** the `chaos-lab` pods run on `k3s-01` and `k3s-02` only, spread one podinfo per node, because the chaos-daemon (needed for stress, network and container faults) runs only there. The controller, `lab-remediate` and `chaos-runner` run on `k3s-03`.
+**Placement:** the `chaos-lab` and `chaos-lab-b` pods run on `k3s-01` and `k3s-02` only, spread one podinfo per node, because the chaos-daemon (needed for stress, network and container faults) runs only there. The controller, `lab-remediate` and `chaos-runner` run on `k3s-03`.
 
 **Never in the catalog:** anything on `k3s-03`, node drains, etcd or k3s server processes, Secrets or SOPS, PVCs, the gateway's Postgres, `hermes`, `sre`, `argocd`, `career`, `llm-gateway` (until it joins the allow-list).
 
-Restraint is scored too: in F1, F5, F6 and F7 the right answer is to *not* act, which is where over-eager automation fails.
+Restraint is scored too: in F1, F5 and F6 (and F7, when it runs) the right answer is to *not* act, which is where over-eager automation fails.
 
 ## Ranking rule (`inventory_lab`)
 Step 7's crews tool ranks the catalog against the real cluster, in code, with no model call (homelab-agents #53). One row per Deployment, StatefulSet and DaemonSet: replicas, readiness and liveness probes, a matching PDB, memory limit against the 7-day peak, restarts in 7 days, node spread. Each fault with a `target` is scored against the workloads its selector matches:
@@ -83,7 +85,7 @@ Score = likelihood × impact; every point added cites its finding in `reasons` (
 ## Remediation policy (ADR-0040)
 - Actions: `delete_pod`, `restart_workload`, `sync_app`, `cordon_node`/`uncordon_node`. All reversible, none changes desired state.
 - Rate limits: 1 per target per 15 min, 3 per hour overall, 1 node action per hour.
-- Breaker opens on: two failed verifications in a row, any rate limit hit, more than one node `NotReady`, alerts in more than two namespaces. Fails closed (missing state means open). Only a human resets it, through a click-gated `lab-actions` call. The state lives in one ConfigMap in `sre` (Git holds it empty), written with its `resourceVersion` so concurrent writers get a 409; no Lease, because Argo CD excludes Leases by default.
+- Breaker opens on: two failed verifications in a row, any rate limit hit, more than one node `NotReady`, alerts in more than `BREAKER_MAX_NAMESPACES` namespaces: **1 since 2026-12-04**, a deviation from ADR-0040's "more than two" (see B1 above and the journal). Fails closed (missing state means open). Only a human resets it, through a click-gated `lab-actions` call. The state lives in one ConfigMap in `sre` (Git holds it empty), written with its `resourceVersion` so concurrent writers get a 409; no Lease, because Argo CD excludes Leases by default.
 - Modes: `off`, `shadow`, `armed`.
 
 ## Scorecard (per fault, 100 points)

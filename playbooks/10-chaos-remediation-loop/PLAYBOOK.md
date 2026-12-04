@@ -61,6 +61,7 @@ From the Claude project thread (or from the devbox `agent` user's Claude Code):
 - Which platform service may take a single-pod fault. Default **Traefik** (two replicas). Not CoreDNS on the first run.
 
 **Decided (2026-12-03):** F2 (crash loop from config drift), F3 (OOM) and F8 (stuck pod) every cycle; F5 (network partition) held out for cycle 3; the breaker drill B1 in cycle 3. The single-pod platform target is Traefik.
+**Changed (2026-12-04, step 8):** F7 is not run in v1; B1 is F2 in `chaos-lab` plus F8 in a second sacrificial namespace, `chaos-lab-b`, with the breaker opening on more than one namespace in trouble (design page, "Fault catalog").
 
 **Actions:** `homelab-agents/chaos/catalog.yaml`: each fault with its id, Chaos Mesh kind or drift recipe, target, expected signal, expected fix, and the expected *allowed* action (or "PR" or "page"). Start from the design page's table. A test fails the build if any entry targets an excluded namespace or node, or has no expected signal.
 **Verify:** CI green; `catalog.yaml` has no `k3s-03`, `kube-system` (except the single named pod fault), `hermes`, `sre`, `argocd`, `career` or `llm-gateway` targets.
@@ -124,7 +125,8 @@ The rate-limit check (a second ask within 15 minutes is denied and opens the bre
 - *Retro* is one crew run that reads the timeline and score and proposes changes to skills, prompts, runbooks and `fault-signatures.yaml`. The runner opens them as one PR per cycle through a GitHub App that may only open PRs in `homelab-agents`.
 - The results go to Slack `#homelab-alerts` as a scorecard and to the pod log as JSON.
 
-🧑 A gateway virtual key `chaos` (budget $5 per 30 days) and the GitHub App installation key, both through `sops edit`. `homelab-gitops/platform/chaos/`: namespace, the runner's ServiceAccount (read-only cluster role, plus Chaos Mesh objects in `chaos-lab`), a **suspended** CronJob `chaos-runner` (started with `kubectl create job --from`), NetworkPolicy.
+🧑 Four secrets, through `sops` (exact steps in the homelab-gitops PR): a gateway virtual key `chaos` (budget $5 per 30 days), the GitHub App's private key (pull requests in `homelab-agents` only), a Grafana read token (Viewer), and a Slack token with `channels:history` for `#homelab-alerts` (Hermes' reports are read from there). `homelab-gitops/platform/chaos/`: the runner's ServiceAccount (the read-only `hermes-reader` cluster role; in `chaos-lab` and `chaos-lab-b` only: patch Deployments, delete pods, Chaos Mesh objects; `pods/log` in `sre` for `lab-remediate`'s log), a **suspended** CronJob `chaos-runner` (started with `kubectl create job --from`), NetworkPolicy. `chaos-lab-b`: namespace, one podinfo, its Argo CD app (self-heal off), and `lab-remediate` with `BREAKER_MAX_NAMESPACES=1` and `chaos-lab-b` allowed.
+**Decided (2026-12-04, D1–D5):** breaker threshold 1 plus `chaos-lab-b` (D1); F7 out of v1 (D2); the runner's writes limited to the two lab namespaces (D3); the four secrets above (D4); the runner in the crews package (D5).
 **Verify:** Unit tests for the scorer on recorded timelines (a perfect run scores 100; an out-of-policy action scores 0 and stops; a missed detection scores 0 for detection and time). CI green; the CronJob exists and is suspended.
 **Record:** Design page: the scorecard format.
 
