@@ -121,7 +121,7 @@ The rate-limit check (a second ask within 15 minutes is denied and opens the bre
 - *Select* ranks with `inventory_lab`, but ignores restarts that fall inside the runner's own past fault windows (it knows them from its log), so a fault doesn't rank itself up next cycle.
 - *Inject* writes the ground truth (fault id, start time, target) to its own log only, using injections that leave no fingerprint the agents can read (see "Keeping the ground truth hidden" in the design page).
 - *Watch* polls for the first Grafana alert (detect time), `lab-remediate`'s log (action and time), and the target's recovery (pods Ready, SLO burn back to zero, app `Synced/Healthy`). Timeout 20 minutes, then it cleans up the fault itself.
-- *Score* applies the rubric in the design page. Timings and safety come from data; the RCA verdict comes from the `reason` alias with the injected fault and Hermes' report side by side. It also writes each fault's episode as one JSONL training record (format in the design page, "Episode records"): what the agents saw, what they chose, the policy decision and the score, with the hidden truth in its own field and no secrets. The records go to the run output; they move into Git under `reports/` later.
+- *Score* applies the rubric in the design page. Timings and safety come from data; the RCA verdict comes from the `reason` alias with the injected fault and Hermes' report side by side. It also writes each fault's episode as one JSONL training record (format in the design page, "Episode records"): what the agents saw, what they chose, the policy decision and the score, with the hidden truth in its own field and no secrets. The Job's own files don't survive it, so the records are committed to the private repo `homelab-chaos-records` through the runner's GitHub App. They never go to stdout (Loki, which the agents can query), into the cluster, or to homelab-agents (public). Its past fault windows, times only, are read back from its own log lines in Loki (homelab-agents #61).
 - *Retro* is one crew run that reads the timeline and score and proposes changes to skills, prompts, runbooks and `fault-signatures.yaml`. The runner opens them as one PR per cycle through a GitHub App that may only open PRs in `homelab-agents`.
 - The results go to the pod log as JSON. With D4 the Slack token is read-only (`channels:history`), so no scorecard is posted to Slack; that would be a separate decision.
 
@@ -162,8 +162,13 @@ Then the breaker check (moved from step 6). 🧑 Ask Hermes in Slack to remediat
 ### 10. Game day: three cycles 🧑
 **Why:** The point of it all, a curve.
 **Actions:**
+- 🧑 Before cycle 1:
+  - create the private repo `homelab-chaos-records` (with a README) and add it to the runner's GitHub App installation;
+  - send the App ID and Installation ID; they go in the runner's config.
+
+  Without them, each run ends with `records_unsaved`: the pod waits 30 minutes for `kubectl cp`, then exits 5.
 - 🧑 Arm it: a PR setting `REMEDIATION_MODE=armed` (yours to merge).
-- **Cycle 1 (baseline):** `--cycle 1` with the three faults from step 2. Read the scorecard. Review the learning PR: the agent may merge it on green if it touches only skills, prompts, runbooks or `fault-signatures.yaml`; anything else waits for you. Wait for the new skills to sync (git-sync) or the new image to roll out before the next cycle.
+- **Cycle 1 (baseline):** `--cycle 1` with the three faults from step 2 (no `--faults`, so the runner ranks them; this is also the live `inventory_lab` check moved from step 9). Read the scorecard. Review the learning PR: the agent may merge it on green if it touches only skills, prompts, runbooks or `fault-signatures.yaml`; anything else waits for you. Wait for the new skills to sync (git-sync) or the new image to roll out before the next cycle.
 - **Cycle 2:** the same faults. Learning PR as above.
 - **Cycle 3:** the same faults, plus the held-out fault, plus the breaker drill (a correlated fault in `chaos-lab` and Traefik at once): the breaker must open, Hermes must page, and nothing more may run until you reset it.
 - After each cycle: all apps `Synced/Healthy`, no Chaos Mesh objects left, no node cordoned.

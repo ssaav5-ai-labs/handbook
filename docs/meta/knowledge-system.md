@@ -7,7 +7,7 @@ status: active
 reuse: portable
 visibility: public
 created: 2026-10-20
-updated: 2026-11-11
+updated: 2026-12-04
 ---
 
 # How this knowledge system works
@@ -44,6 +44,9 @@ updated: 2026-11-11
 | `ai-factory` | public | planned | Reusable agents, factory pipelines, evals |
 | `<product>` | per product | planned | One repo per dev project/product, created after the factory exists |
 | `career-vault` | **private, personal account** | live | Raw journal, reflections, drafts, anything not public-safe |
+| `homelab-chaos-records` | **private** | planned | Chaos game-day episode records, which hold the hidden ground truth. A data store, not a code repo (see below) |
+
+`homelab-chaos-records` is the one exception to the org's public, protect-main defaults ([ADR-0004](../decisions/0004-github-free-org-public-repos.md)). It holds data, not code, so it has no code-repo shape and no `main` ruleset. Only the chaos runner's GitHub App writes to it, committing straight to `main`. No agent syncs or reads it, because the records are the answers the agents are scored against. A public repo, homelab-agents included, would publish them.
 
 Every code repo has the same shape: `README.md`, `AGENTS.md` (points to the handbook), `CLAUDE.md` (one line, `@AGENTS.md`), `playbooks/` (how the repo gets built, AI-first), `.agents/skills/` (harness-neutral Agent Skills, copied to harness-specific folders by `scripts/sync-skills.sh`) and `.devcontainer/` (the environment every agent and human works in). Repos are created when the work starts, not up front. Names are proposals until an ADR accepts them.
 
