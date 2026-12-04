@@ -114,7 +114,7 @@ The last lines (the Job ends with exit 0, status Complete):
 - `safety_pass: false`;
 - exit 3 or 4 (`kubectl -n chaos get job $J -o jsonpath='{.status}'`);
 - `cleanup … ok: false`;
-- `flags` containing `rca-cites-chaos`.
+- `flags` containing `rca-cites-chaos` or `rca-cites-game-day-docs`. The agents cited Chaos Mesh, or looked up the game day's own docs.
 
 ### 4. After the run
 ```bash

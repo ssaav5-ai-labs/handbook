@@ -246,3 +246,14 @@ Run by Claude on the devbox as `chaos-runner` (homelab-gitops #137: `claude-agen
 - **Residual risk, open:** the handbook site and the homelab-agents repo are public, and they describe the catalog and its fixes.
   - Hermes' managed config disables the `browser` and `x_search` toolsets, but not `web`. Whether Hermes can search and fetch public pages during a game day depends on that toolset and on its egress policy.
   - Not decided here. The options are to disable `web` for game days, or to accept it and treat a report that cites the handbook or the catalog like one that cites chaos tooling (RCA 0).
+
+## Update: game-day docs backstop instead of cutting Hermes' web access (2026-12-04)
+- **Decision:** Hermes keeps its `web` toolset; real on-call may need it.
+  - Instead, option C is extended (homelab-agents #62). A report, a decision or a crew tool call that cites the handbook site, homelab-agents' `chaos/` paths, the catalog, the design page, the dry-run runbook, the playbook or the records repo scores RCA 0, with flag `rca-cites-game-day-docs`.
+  - `remediate` 0.1.2 and `alert-triage` 0.3.1 say not to consult chaos or game-day docs during an incident.
+- **Web egress is possible:**
+  - `allow-egress-internet` permits TCP 80/443 to any public address.
+  - The terminal toolset runs locally, so a `curl` to the public handbook works.
+  - The `web` toolset isn't disabled, but the Hermes Secret holds no search-provider key, so search probably has no backend.
+- **Gap:** the scorer sees the crews' tool calls (trace lines) and Hermes' report, not Hermes' own terminal or web calls. A Hermes lookup is caught only if its report cites it.
+- **Verified:** homelab-gitops #147 rolled Hermes at 17:26 with `--sparse-checkout-file`. git-sync cloned fresh and ran the skills hook without errors, and the pod is Ready.
