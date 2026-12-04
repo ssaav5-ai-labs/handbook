@@ -33,6 +33,25 @@ Not yet. Collect episodes first, then replay-evaluate the `local` alias and smal
 - **Boundary:** the policy engine (`lab-remediate`, ADR-0040) stays the boundary whatever model decides: allow-lists, rate limits and the breaker don't change, and a tuned model gets no tool the current one doesn't have.
 - **Serving:** its own gateway alias (ADR-0008), so the switch is a config change and reversible. `local` has no Ollama behind it yet.
 
+## Model and serving options (checked 2026-12-04)
+- **Base: dense, Apache 2.0.** Start with **Qwen3.5-9B** (about 6 GB at Q4 per InsiderLLM; fits an 8 GB card for inference), step up to **Qwen3.6-27B** dense (about 17 GB at Q4) if the 9B's replay eval falls short. Dense keeps QLoRA training simple and cheap: the whole model is the adapter's base, with no expert routing to tune around. Check the license on each model card before training.
+- **MoE deferred as a LoRA base:** Qwen3.6-35B-A3B (about 24 GB at Q4) and Gemma 4 26B-A4B (about 15 GB at Q4; it forces a reasoning trace, so tool calls need `enable_thinking=false`). vLLM serves LoRA on MoE since 0.15 (`fused_moe_lora`), so serving isn't the blocker; training is: all experts must sit in memory, and adapters on routed experts are less predictable. Revisit if a dense base isn't enough.
+- **Serving: vLLM multi-LoRA**, one base model with adapters swapped per request, **one adapter per gateway alias** (ADR-0008), so Hermes or the crews switch by changing an alias and switch back the same way. vLLM's post benchmarks 8 adapters of rank 32 loaded in parallel; typical ranks are 16 to 64.
+- **One adapter first:** `sre-remediation`, trained on the evidence → signature → action decision and the tool-call shape. Split per domain (Kubernetes, CI/CD and Argo CD, observability, Terraform, Proxmox) only when the evals show the domains interfering, because each domain needs its own scored ground-truth loop (faults, a guarded action server, a scorer) before it has data worth training on.
+- **Hardware:** multi-LoRA serving needs a GPU. CPU inference with llama.cpp is too slow for agent loops (InsiderLLM measures 5 to 15 seconds per local tool call even on an RTX 3090, and a remediation is several calls). Training on a rented GPU; serving needs a GPU in or near the lab, which is its own decision.
+- Memory figures vary between sources and with quantization and context length (InsiderLLM's are Q4 weights only; it also warns that a Q4 KV cache degrades tool calling). Measure on the real card before choosing.
+
+Sources: [InsiderLLM, function calling with local LLMs](https://insiderllm.com/guides/function-calling-local-llms) (updated 2026-11-04); [vLLM, multi-LoRA serving for MoE models](https://vllm.ai/blog/2026-02-26-multi-lora) (2026-02-26).
+
+## Prior art (checked 2026-12-04)
+- **AMaslovskyi/qwen-devops-foundation-lora:** a LoRA on Qwen3-8B, Apache 2.0, for generic DevOps Q&A; self-reported eval 0.60; little adoption. Not a remediation decision model.
+- **Resolve AI SRE-1** (2026-11-18): a 27B model RL-tuned on Qwen3.8-27B for SRE work; the weights don't appear to be open.
+- **SREGym** (arXiv 2605.07161): 90 live Kubernetes scenarios with fault injectors and a scorer, open source. A candidate source of extra faults for the catalog, and an outside benchmark for Hermes.
+- **Incident-Arena** (arXiv 2610.00648): 20 incident tasks; no released trajectories to train on.
+- **miyad316/sre-agentic-trajectories-devops:** synthetic trajectories, CC-BY-NC, partly paid; not usable for this.
+
+There's no usable public SRE adapter, so if we train, we train our own on our episodes. SREGym is worth a look anyway, as faults and as a benchmark.
+
 ## Blocked on / decide by
 - Episode records exist (playbook 10 step 8) and at least a few game days have run.
 - A replay harness: the scorer's input minus `truth`, scored the same way.
