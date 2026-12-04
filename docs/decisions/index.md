@@ -7,7 +7,7 @@ status: active
 visibility: public
 reuse: portable
 created: 2026-10-20
-updated: 2026-11-13
+updated: 2026-12-04
 ---
 
 # Decision log
@@ -52,3 +52,4 @@ updated: 2026-11-13
 | [0038](0038-claude-coordinates-changes-gitops-only-write-path.md) | Claude coordinates change work through PRs; Argo CD is the only write path; autonomy set per layer | ai-stack | accepted |
 | [0040](0040-guarded-auto-remediation-with-circuit-breaker.md) | Agents run a few reversible fixes unattended, behind rate limits and a fail-closed circuit breaker (amends 0029) | ai-stack | accepted |
 | [0041](0041-chaos-game-days-score-and-improve-agents.md) | Scored chaos game days in three cycles improve the SRE agents; learnings land as PRs | ai-stack | accepted |
+| [0042](0042-lab-agents-read-through-a-copy-of-view.md) | Lab agents read through a copy of the built-in `view` role plus extras; ConfigMaps readable, Secrets/exec/proxy/Chaos Mesh never (amends 0023) | ai-stack | proposed |

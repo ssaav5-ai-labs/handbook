@@ -8,7 +8,7 @@ status: draft
 visibility: public
 reuse: portable
 created: 2026-11-09
-updated: 2026-11-13
+updated: 2026-12-04
 related: [index.md, reference-gateway.md, reference-hermes.md, runbook-sre-crews.md, ../../decisions/0027-crewai-crews-as-mcp-tools.md, ../../decisions/0028-agent-read-access-through-upstream-mcp-sidecars.md, ../../decisions/0029-agent-writes-only-through-an-approval-gated-mcp-server.md]
 blog: candidate
 ---
@@ -90,7 +90,7 @@ Four containers share the pod's network but not its credentials (ADR-0028):
 
 - The ServiceAccount `sre-crews` has `automountServiceAccountToken: false`; the pod mounts no default token.
 - Both upstream sidecars bind to `127.0.0.1`, so only the crews container can reach them.
-- RBAC: `ClusterRoleBinding sre-crews-reader` → the existing `hermes-reader` ClusterRole (get/list/watch; no Secrets/ConfigMaps/exec).
+- RBAC: `ClusterRoleBinding sre-crews-reader` → the shared `hermes-reader` ClusterRole: a copy of the built-in `view` role plus nodes, PVs, storage classes, metrics, Argo CD and monitoring reads (get/list/watch; no Secrets, RBAC objects, exec, port-forward or proxy; ConfigMaps readable since [ADR-0042](../../decisions/0042-lab-agents-read-through-a-copy-of-view.md)). The `k8s-mcp` sidecar still denies Secrets and ConfigMaps itself (ADR-0028), so the crews' tools don't return ConfigMaps.
 - NetworkPolicy: default-deny; ingress on 8000 from Hermes only; egress to DNS, the gateway (`litellm` on 4000), the API server, and the internet on 443 (Grafana Cloud, GitHub). No path to `lab-actions`.
 - Namespace enforces `pod-security.kubernetes.io/enforce: restricted`; every container `readOnlyRootFilesystem`, `allowPrivilegeEscalation: false`, capabilities dropped, non-root.
 - `k8s-mcp` runs `list_output = "yaml"` (was `table`) so `resources_list` returns full pod specs for the deterministic capacity report. Trade-off: a pod spec's literal `env` `value:` fields now reach the model's context when the investigator reads a pod (`pods_get`/`resources_get` already returned YAML). Secret values are not exposed — they stay `secretKeyRef` references — but plain env values are visible.

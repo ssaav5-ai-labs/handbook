@@ -6,7 +6,7 @@ domain: ai-stack
 tags: [mcp, hermes, rbac, admission-policy, validatingadmissionpolicy, auto-remediation, guardrails]
 status: draft
 created: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-04
 visibility: public
 reuse: portable
 related: [reference-sre-crews.md, reference-hermes.md, design-chaos-remediation-loop.md, ../../decisions/0029-agent-writes-only-through-an-approval-gated-mcp-server.md, ../../decisions/0040-guarded-auto-remediation-with-circuit-breaker.md, ../../decisions/0038-claude-coordinates-changes-gitops-only-write-path.md]
@@ -48,7 +48,7 @@ Put the action on the **unattended** path only if all of these hold; otherwise i
 - One ServiceAccount per server (`lab-actions`, `lab-remediate`), never shared.
 - **Namespaced writes** go in a Role in the target namespace, kept with that namespace's app (for example `platform/chaos-lab/lab-remediate-rbac.yaml`, `platform/llm-gateway/lab-actions-rbac.yaml`), not in `platform/sre-crews`: the `agents` AppProject can't deploy into other namespaces, and the Role should disappear with the namespace.
 - Use `resourceNames` whenever the object is known (the `chaos-lab` Application, the breaker's ConfigMap). Don't put state in a Lease: Argo CD excludes Leases by default, so Git can't create one.
-- **Reads** come from the shared read-only `hermes-reader` ClusterRole (bind it, don't write a new cluster-wide read role). No secrets, no configmaps, no exec, ever.
+- **Reads** come from the shared read-only `hermes-reader` ClusterRole (bind it, don't write a new cluster-wide read role). It is a copy of the built-in `view` role plus nodes, storage, metrics, Argo CD and monitoring reads ([ADR-0042](../../decisions/0042-lab-agents-read-through-a-copy-of-view.md)): ConfigMaps yes; Secrets, RBAC objects, exec, attach, port-forward, `*/proxy` and Chaos Mesh objects never. Need another kind? Add it to the extras explicitly, with an admission-test case; never a `*`.
 - No `create` unless the action is creating something; state objects come from Git, so a fresh install starts in its safe state.
 
 ### 3. Admission policy where RBAC can't be narrow enough
