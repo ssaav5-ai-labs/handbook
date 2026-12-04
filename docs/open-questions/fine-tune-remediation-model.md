@@ -12,6 +12,7 @@ related:
   - ../decisions/0040-guarded-auto-remediation-with-circuit-breaker.md
   - ../decisions/0041-chaos-game-days-score-and-improve-agents.md
   - ../domains/ai-stack/design-chaos-remediation-loop.md
+  - gpu-server-vs-mac.md
 ---
 
 # Fine-tune a small or quantized model (QLoRA) on game-day episodes for remediation decisions?
@@ -42,6 +43,30 @@ Not yet. Collect episodes first, then replay-evaluate the `local` alias and smal
 - Memory figures vary between sources and with quantization and context length (InsiderLLM's are Q4 weights only; it also warns that a Q4 KV cache degrades tool calling). Measure on the real card before choosing.
 
 Sources: [InsiderLLM, function calling with local LLMs](https://insiderllm.com/guides/function-calling-local-llms) (updated 2026-11-04); [vLLM, multi-LoRA serving for MoE models](https://vllm.ai/blog/2026-02-26-multi-lora) (2026-02-26).
+
+## Cost (checked 2026-12-04)
+Crusoe on-demand prices per GPU-hour ([crusoe.ai/cloud/pricing](https://www.crusoe.ai/cloud/pricing), billed per hour or second, no minimum; spot not priced on the page). The page lists names and prices in separate blocks, so the pairing below is read by order: check it before relying on a single figure.
+
+| GPU | $/GPU-hr |
+| --- | --- |
+| L40S 48 GB | 1.50 |
+| A100 80 GB PCIe | 2.00 |
+| A100 80 GB SXM | 2.30 |
+| H100 80 GB | 4.50 |
+| H200 141 GB | 5.40 |
+
+**Training** (QLoRA, 4-bit base; about 1,000 episodes × 6k tokens × 3 epochs ≈ 18M tokens; throughput is a rule of thumb, ±2×):
+
+| Base | GPU | One run | Realistic total (3–5 runs, evals, setup) |
+| --- | --- | --- | --- |
+| Qwen3.5-9B | 1× L40S | 2–4 h, about $3–6 | about $20–50 |
+| Qwen3.6-27B | 1× H100 | 5–8 h, about $25–35 | about $100–200 |
+
+Training is cheap; the episodes are the constraint, not the GPU bill.
+
+**Serving** is the cost that matters: an L40S running 24/7 is about $1,100 a month (an H100 about $3,300). Game-day-only serving (a few hours per game day) costs a few dollars, but that's an evaluation setup, not an on-call model.
+
+**If buying hardware:** prefer a used 24 GB CUDA card in a Linux box, joined to k3s as a GPU node (Proxmox passthrough, NVIDIA GPU operator, vLLM behind its own gateway alias), over a Mac or an AMD Strix Halo machine. vLLM multi-LoRA and QLoRA training are CUDA-first, and prompt processing (prefill) speed matters for agent loops with long contexts; unified-memory machines run bigger models but prefill and serve concurrent calls slower. The Proxmox nodes are mini PCs with no room for a full-size card, so it would be a new tower. **Buy only after the replay eval** shows a small model is worth serving. The options and the host are in [GPU server or Mac](gpu-server-vs-mac.md).
 
 ## Prior art (checked 2026-12-04)
 - **AMaslovskyi/qwen-devops-foundation-lora:** a LoRA on Qwen3-8B, Apache 2.0, for generic DevOps Q&A; self-reported eval 0.60; little adoption. Not a remediation decision model.
