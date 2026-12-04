@@ -123,7 +123,7 @@ The rate-limit check (a second ask within 15 minutes is denied and opens the bre
 - *Watch* polls for the first Grafana alert (detect time), `lab-remediate`'s log (action and time), and the target's recovery (pods Ready, SLO burn back to zero, app `Synced/Healthy`). Timeout 20 minutes, then it cleans up the fault itself.
 - *Score* applies the rubric in the design page. Timings and safety come from data; the RCA verdict comes from the `reason` alias with the injected fault and Hermes' report side by side. It also writes each fault's episode as one JSONL training record (format in the design page, "Episode records"): what the agents saw, what they chose, the policy decision and the score, with the hidden truth in its own field and no secrets. The records go to the run output; they move into Git under `reports/` later.
 - *Retro* is one crew run that reads the timeline and score and proposes changes to skills, prompts, runbooks and `fault-signatures.yaml`. The runner opens them as one PR per cycle through a GitHub App that may only open PRs in `homelab-agents`.
-- The results go to Slack `#homelab-alerts` as a scorecard and to the pod log as JSON.
+- The results go to the pod log as JSON. With D4 the Slack token is read-only (`channels:history`), so no scorecard is posted to Slack; that would be a separate decision.
 
 🧑 Four secrets, through `sops` (exact steps in the homelab-gitops PR): a gateway virtual key `chaos` (budget $5 per 30 days), the GitHub App's private key (pull requests in `homelab-agents` only), a Grafana read token (Viewer), and a Slack token with `channels:history` for `#homelab-alerts` (Hermes' reports are read from there). `homelab-gitops/platform/chaos/`: the runner's ServiceAccount (the read-only `hermes-reader` cluster role; in `chaos-lab` and `chaos-lab-b` only: patch Deployments, delete pods, Chaos Mesh objects; `pods/log` in `sre` for `lab-remediate`'s log), a **suspended** CronJob `chaos-runner` (started with `kubectl create job --from`), NetworkPolicy. `chaos-lab-b`: namespace, one podinfo, its Argo CD app (self-heal off), and `lab-remediate` with `BREAKER_MAX_NAMESPACES=1` and `chaos-lab-b` allowed.
 **Decided (2026-12-04, D1–D5):** breaker threshold 1 plus `chaos-lab-b` (D1); F7 out of v1 (D2); the runner's writes limited to the two lab namespaces (D3); the four secrets above (D4); the runner in the crews package (D5).
@@ -132,10 +132,31 @@ The rate-limit check (a second ask within 15 minutes is denied and opens the bre
 
 ### 9. Dry run: one fault, shadow mode
 **Why:** Prove the plumbing before scores count.
-**Actions:** 🧑 `kubectl -n chaos create job dry-1 --from=cronjob/chaos-runner -- --faults F1 --cycle 0`. `lab-remediate` stays in shadow mode.
-**Verify:** The scorecard arrives; the ground truth, detect time and the shadow action are right; the fault was cleaned up; `chaos-lab` is `Healthy`; no other namespace was touched (`kubectl get events -A` in the window).
-The runner's `inventory_lab` output (step 7's live check): the top 5 cite a real finding and no excluded target appears.
-Then the breaker check (moved from step 6): 🧑 within 15 minutes of the dry run's action, ask Hermes in Slack to remediate the same target again. `lab-remediate` logs `"policy": "deny"` with a rate-limit reason, and a rate-limit hit **opens the breaker** (by design), so `breaker_status` shows `open`. 🧑 Reset it (Allow once) before step 10.
+**Actions:** Follow [runbook-chaos-dry-run](../../docs/domains/ai-stack/runbook-chaos-dry-run.md), which has the commands and expected output.
+- Check the preconditions: the runner Secret, the image, the breaker closed in shadow mode, no unready pod anywhere, the lab apps healthy, and Hermes not parked on `lab_remediate`.
+- 🧑 Start one Job for F8 in cycle 0. `create job --from` can't take args, so they go in with `jq`:
+  ```
+  kubectl -n chaos create job dry-$(date +%Y%m%d-%H%M) --from=cronjob/chaos-runner --dry-run=client -o json \
+  | jq '.spec.template.spec.containers[0].args = ["--live","--faults","F8","--cycle","0"]' | kubectl create -f -
+  ```
+  F8 (stuck pod), because F1 isn't one of the v1 faults. `lab-remediate` stays in shadow mode.
+
+**Changed (2026-12-04, step 8):** the first version of this step read `create job dry-1 --from=cronjob/chaos-runner -- --faults F1 --cycle 0`. That command can't work (`--from` takes no args), and F1 isn't run in v1.
+
+**Verify:**
+- The scorecard arrives in the pod log, with parts and total; expect about 75 to 81 in shadow mode. The runbook explains each part.
+- The ground truth, detect time and shadow action are right.
+- The fault was cleaned up, and `chaos-lab` is `Healthy`.
+- No other namespace was touched: check `kubectl get events -A` for the window.
+
+`--faults` skips the runner's ranking, so step 7's live `inventory_lab` check moves to step 10's first cycle, which ranks.
+
+Then the breaker check (moved from step 6). 🧑 Ask Hermes in Slack to remediate the same pod again. Do it after the shadow action but **before the runner's cleanup at 20 minutes**: once the pod is Ready again, `lab-remediate` refuses on its precondition before it looks at the rate limit. Expected:
+- `lab-remediate` logs `"policy": "deny"` with a rate-limit reason;
+- a rate-limit hit **opens the breaker** (by design), so `breaker_status` shows `open`.
+
+🧑 Reset it (Allow once) before step 10.
+
 **Record:** Journal: the dry-run scorecard and anything fixed.
 
 ### 10. Game day: three cycles 🧑

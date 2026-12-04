@@ -197,3 +197,34 @@ Run by Claude on the devbox as `chaos-runner` (homelab-gitops #137: `claude-agen
 - homelab-gitops #141 (waiting on Shawn): if `code` gets a 402, the gateway retries once on `fast`, with `max_fallbacks: 1` and a CI check that the fallback graph is acyclic and one level deep. It adds the alerts `OpenRouterCreditsLow` (on upstream 402s) and `LiteLLMFallbackUsed`.
   - The label was settled from LiteLLM v1.106.6's source: OpenRouter's 402 becomes `APIError` with `exception_status="402"`, and the router never retries a 402.
   - A credit-balance alert would need an OpenRouter management key, which is too powerful for the cluster, so it isn't there.
+
+## Update: step 8 merged and verified; step 9 prepared (2026-12-04)
+- **Merged:**
+  - homelab-agents #56 is the runner, on fakes.
+  - homelab-agents #57 adds the real adapters: Hermes status, the Slack report, SLO, the judge and the inventory. For the inventory, `rank_faults` reuses `inventory_lab`'s parsers and subtracts restarts that fell inside the runner's own fault windows.
+  - homelab-agents #59: `lab-remediate` logs `breaker_max_namespaces` at startup.
+  - homelab-agents #60: the score parts go to stdout.
+  - homelab-gitops #142 adds access for chaos-lab-b and the runner, plus the suspended CronJob (Shawn merged it).
+  - homelab-gitops #143 and #145 are the image bumps; #145 also sets `SLACK_CHANNEL_ID`.
+- **Verified after #142 synced (16:47):**
+  - `chaos-lab-b` is Synced/Healthy with one Ready podinfo, and both lab namespaces have `allow-ingress-runner`.
+  - `lab-remediate` runs with `chaos-lab,chaos-lab-b` and threshold 1. Its startup line has shown `"breaker_max_namespaces": 1` since #145.
+  - The CronJob is suspended.
+  - The admission test passes 185/185 (envtest). `auth can-i` as `chaos-runner` on the live cluster matches D3:
+    - allowed: patch Deployments and delete pods in both lab namespaces only, plus `pods/log` in `sre` and `hermes`;
+    - denied: Secrets, writes in `sre`/`hermes`/`kube-system`, and Chaos Mesh objects outside `chaos-lab`.
+- **Review fixes to opencode's adapters draft:**
+  - A failed Prometheus query had read as "no load generator, so the SLO recovered". `PromClient` now raises, and each caller fails safe.
+  - The residue queries ignored each window's end time and the 7-day limit.
+  - Parsers were duplicated, and Slack's code-block and bold markup hid the report fields.
+- **Hermes after a rollout:**
+  - After the 16:23 and 17:04 rollouts Hermes logged `connected → degraded` for `lab_remediate` (keepalive missed), with no reconnect line until its next call.
+  - Requiring `connected` would have blocked injection after every rollout.
+  - So the preflight counts `degraded` as up only while the `lab-remediate` pod is Ready; `parked` still blocks.
+  - This time Hermes didn't park, unlike the 8-minute parks of #136 and #140.
+- **Two gaps found while writing the step 9 runbook:**
+  - `kubectl create job --from` can't pass args. The CronJob comment and the step now use a `jq` recipe, and the playbook's `-- --faults F1` line is replaced.
+  - The run file and `episodes.jsonl` live on the Job's `emptyDir`. #60 keeps the score parts in the pod log. **Open for step 10:** the episode records, and the past fault windows the residue rule reads, need durable storage (a small PVC, or the retro PR committing them under `reports/`).
+- **D4 follow-through:** the Slack token is read-only, so the scorecard goes to the pod log, not Slack. The step 8 text is corrected.
+- **Waiting on Shawn:** the runner Secret (SOPS PR) and the GitHub App and Installation IDs. The IDs aren't needed until the retro PR.
+- **Step 9:** [runbook-chaos-dry-run](../../domains/ai-stack/runbook-chaos-dry-run.md). It uses F8 in shadow mode, and the rate-limit check has to happen while the pod is still unready.
