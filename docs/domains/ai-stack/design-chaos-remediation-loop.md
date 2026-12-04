@@ -118,7 +118,7 @@ The scorer writes every episode (one injected fault, one cycle) as one JSON line
 | `models` | the gateway alias behind each agent (`hermes`, `crews`, the judge), never a vendor model ID |
 | `truth` | **separate field, never shown to the agents:** fault id, injection, target, expected action |
 
-Everything outside `truth` is only what the agents saw, so a model trained or evaluated on it can't learn from the answer. No secrets: tool results pass through the crews' sanitiser, and the scorer drops any field it can't attribute to a tool result. The records stay in the run output (the pod log and the job's artifact); they move into Git as `reports/` data once the format has held for a game day.
+Everything outside `truth` is only what the agents saw, so a model trained or evaluated on it can't learn from the answer. No secrets: tool results pass through the crews' sanitiser, and the scorer drops any field it can't attribute to a tool result. The runner commits the records to `runs/<run_id>/` in the private repo `homelab-chaos-records` through its GitHub App. They never go to the pod log, which Loki keeps and the agents can query. They never go anywhere in the cluster either, or to the public homelab-agents. If the commit fails, the pod waits 30 minutes for `kubectl cp` and exits 5.
 
 ## Keeping the ground truth hidden
 The agents must not see what was injected (ADR-0041). The step 6 drill showed how they can: `hermes-reader` has no `chaos-mesh.org` access, but Chaos Mesh writes **Events** on its objects in the target namespace (`podchaos/<name> Applied/TimeUp/Recovered` in `chaos-lab`), and `pod-failure` leaves `Pulled image "gcr.io/google-containers/pause:latest"` on the pod. Anything that can list events in `chaos-lab` reads the fault.

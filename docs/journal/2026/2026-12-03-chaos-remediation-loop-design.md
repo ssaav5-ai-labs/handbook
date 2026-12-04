@@ -228,3 +228,21 @@ Run by Claude on the devbox as `chaos-runner` (homelab-gitops #137: `claude-agen
 - **D4 follow-through:** the Slack token is read-only, so the scorecard goes to the pod log, not Slack. The step 8 text is corrected.
 - **Waiting on Shawn:** the runner Secret (SOPS PR) and the GitHub App and Installation IDs. The IDs aren't needed until the retro PR.
 - **Step 9:** [runbook-chaos-dry-run](../../domains/ai-stack/runbook-chaos-dry-run.md). It uses F8 in shadow mode, and the rate-limit check has to happen while the pod is still unready.
+
+## Update: durable records, and closing ground-truth leaks (2026-12-04)
+- **Problem:** the runner's Job writes to an `emptyDir`, so the episode records and the past fault windows (the residue rule) died with every Job. Step 9 doesn't need them; step 10's cycles do.
+- **Fault windows:** they come from Loki (homelab-agents #61).
+  - The runner already logs `inject` and `cleanup` times without the fault id, and all pod logs ship to Loki.
+  - It reads them back over 7 days with its Viewer token. If Loki fails, it ranks without the residue discount.
+  - The Loki datasource UID is checked in step 10's first cycle.
+- **Episode records:** they first went to a branch of homelab-agents. **Rejected:** homelab-agents is public, so even an unmerged branch would publish the ground truth and the agents' redacted tool output.
+  - **Instead:** a private repo, `homelab-chaos-records`. Only the App writes to it, straight to `main`, and no agent syncs or reads it. It's an exception to ADR-0004's "lab repos are public", recorded in the repo map.
+  - **Shawn:** create the repo and add it to the App installation.
+  - **If saving fails:** `records_unsaved`, a 30-minute hold for `kubectl cp`, then exit 5.
+- **Ground-truth leaks found and closed:**
+  - `inventory_lab`, a tool the agents can call, printed each fault's `expected_action`. It's dropped.
+  - The crews' `find_runbook` would have returned the new dry-run runbook (`runbook-*.md`), which describes F8 and its fix. Pages tagged `chaos` are now skipped.
+  - Hermes' git-sync mounted the whole homelab-agents tree at `/git`, `chaos/catalog.yaml` included. It now checks out only `hermes-skills/` plus root files (homelab-gitops #147, `--sparse-checkout-file`, tested against git-sync v4.8.0's own calls).
+- **Residual risk, open:** the handbook site and the homelab-agents repo are public, and they describe the catalog and its fixes.
+  - Hermes' managed config disables the `browser` and `x_search` toolsets, but not `web`. Whether Hermes can search and fetch public pages during a game day depends on that toolset and on its egress policy.
+  - Not decided here. The options are to disable `web` for game days, or to accept it and treat a report that cites the handbook or the catalog like one that cites chaos tooling (RCA 0).
