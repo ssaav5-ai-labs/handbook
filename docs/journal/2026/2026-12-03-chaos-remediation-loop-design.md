@@ -6,7 +6,7 @@ domain: ai-stack
 tags: [chaos-engineering, auto-remediation, circuit-breaker, evals, hermes, crewai, game-day]
 status: active
 created: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-04
 visibility: public
 reuse: lab-specific
 blog: candidate
@@ -117,3 +117,55 @@ Admission policies (`--dry-run=server`):
 - Fix: homelab-gitops #133 sets `trust: full`. Read from the Hermes source at tag v0.22.7: the trust tier is used only by the per-call approval gate for write-capable tools, so `full` skips that prompt and nothing else; tool filtering (`tools.include`), spend limits and event-subscription approval don't depend on it. An omitted `trust` also means `full`.
 - ADR-0040 keeps its wording ("`trust: trusted`"); its intent, no click with the server's policy as the guard, is what `full` does. The how-to, `reference-hermes.md` and playbook 10 step 6 now say `full`.
 - Also seen: at 21:17 Hermes parked `crews`, `lab_actions` and `lab_remediate` after five failed connections while the sre-crews pods were rolling to the new image; no errors after the gateway restarted at 21:22.
+
+## Update: step 6 drills (2026-12-04)
+Three drills, all in shadow mode. The breaker was reset through lab-actions at 22:16:29 the day before (`{"breaker": "closed", "event": "reset_breaker", "previous_reason": "no-state", "history_kept": 0, …}`) and stayed closed throughout.
+
+### Drill 1: PodChaos `pod-failure` (the playbook's drill as written)
+| Time (UTC) | What happened |
+| --- | --- |
+| ~10:08 | `drill-pod-failure` (10 min, `mode: one`) created as `chaos-runner`. Chaos Mesh swapped `podinfo-7bcbc5d6c7-pjnr6`'s (k3s-02) image for `gcr.io/google-containers/pause:latest` |
+| 10:08–10:17 | podinfo's Deployment sets its own `command`, which the pause image doesn't have: `StartError`, then **CrashLoopBackOff** (8 restarts), not "Running but not Ready" |
+| 10:17:46 | `TimeUp` → `Recovered`, original image back, pod 1/1 |
+| 10:25 | lab-remediate: no lines since 09:45 (no call). Hermes stdout: nothing |
+
+- **Result: no action, which was right.** A crash loop with the app Synced matches no signature in `fault-signatures.yaml`, so the default (*report, don't act*) applies. But it didn't test `stuck-unready-pod`, which the drill was meant to.
+- **Ground truth leaked through Events.** `hermes-reader` has no `chaos-mesh.org` access, but Chaos Mesh writes events on the PodChaos object in the target namespace (`podchaos/drill-pod-failure FinalizerInited/Applied/TimeUp/Recovered` in `chaos-lab`), and the pod's own events say `Pulled image "gcr.io/google-containers/pause:latest"`. Anything that can list events in `chaos-lab` sees the fault. Options for step 8 are in the design page ("Keeping the ground truth hidden").
+- Found while checking the reset: at 22:16:29, the second of the reset, Argo CD self-heal re-synced `ConfigMap/lab-remediate-state` ("missing the kubectl.kubernetes.io/last-applied-configuration annotation"). `K8sStore.save` replaced the ConfigMap with name, namespace, resourceVersion and data only, dropping Argo's labels and annotations, so every state write triggered a sync. The closed state survived (the Git copy has no `data`). Fixed in homelab-agents #50: `save` sends the existing labels and annotations back.
+
+### Drill 2: podinfo `/readyz/disable` (first run): a namespace miss
+podinfo can turn its own readiness off, leaving the container Running and the app Synced: the `stuck-unready-pod` shape.
+
+| Time (UTC) | What happened |
+| --- | --- |
+| 10:38:35 | `POST /readyz/disable` on `podinfo-7bcbc5d6c7-5tgfb` (k3s-01): `Readiness probe failed: HTTP probe failed with statuscode: 503`. Running, 0 restarts; sibling Ready |
+| ~10:48:44 | The crew's `investigate_alert` starts |
+| 10:52:38 | `call=investigate_alert duration=234.5s` |
+| 10:52–11:11 | lab-remediate: no JSON lines, not even `breaker_status`. Pod still 0/1 at 11:11 |
+
+- **Why no call:** `ChaosLabPodNotReady` (and the two burn-rate alerts) had no `namespace` label: `sum(...)` without `by (namespace)` dropped it. The crew looked in `default`, found nothing and reported "not found" with high confidence, so Hermes rightly didn't act on it.
+- The crew also hit `invalid continue token` errors: the k8s MCP sidecar's `events_list` (kubernetes_mcp_server v0.1.2) accepts `continue`, and the model invented a page token (11 `Invalid request - check parameters` lines between 10:48:51 and 10:52:20). Reproduced read-only with `kubectl get --raw ".../events?limit=5&continue=nextpage"` → `BadRequest: invalid continue token`.
+- Fixes: homelab-gitops #134 (the three chaos-lab alerts carry `namespace: chaos-lab`; per-pod branch `sum by (namespace, pod)`), #135 (Argo CD alerts carry the app's destination namespace), homelab-agents #51 (the investigator never passes `continue`, narrows events with `fieldSelector: involvedObject.name=<pod>`, finds the namespace before saying "not found", and "not found" is never high confidence). Image bump: homelab-gitops #136 (`sha-03ff1d2`, also carrying #50).
+
+### Drill 2 rerun: passed
+Run by Claude on the devbox as `chaos-runner` (homelab-gitops #137: `claude-agent` may impersonate `chaos.chaos-runner` only; chaos-runner may port-forward in `chaos-lab`), after #136 rolled out at 12:19.
+
+| Time (UTC) | What happened |
+| --- | --- |
+| 12:37:51 | Readiness re-enabled on 5tgfb (left over from the first run); both pods Ready 12:37:54 |
+| 12:39:57 | `POST /readyz/disable` on `podinfo-7bcbc5d6c7-5tgfb`, HTTP 202 |
+| 12:40:28 | 5tgfb 0/1 (probe 503); pjnr6 1/1 |
+| ~12:47:40–12:48:05 | `call=investigate_alert duration=25.4s` (was 234.5s); no `invalid continue token` lines |
+| 12:48:21 | Hermes → lab_remediate `breaker_status`: `{"action": "breaker_status", "breaker": "closed", "mode": "shadow"}` |
+| 12:48:23 | Hermes' first `delete_pod` call was missing `pod`; refused client-side by Hermes ("The tool was NOT invoked") |
+| 12:48:24 | The retry reached lab-remediate (line below) |
+| 13:05:03 | Watch ended (25-minute cap); `/readyz/enable` (202), both pods Ready |
+
+```
+{"action": "delete_pod", "args": {"namespace": "chaos-lab", "pod": "podinfo-7bcbc5d6c7-5tgfb"}, "breaker": "closed", "breaker_reason": "reset by human: User-requested reset; breaker was open with no-state, no recent actions pending.", "caller_reason": "stuck-unready-pod: pod Running but not Ready for 5+ min, readiness probe returning HTTP 503, sibling pod Ready, ArgoCD app Synced", "executed": false, "mode": "shadow", "policy": "allow", "policy_reason": "shadow: not executed", "target": "workload:chaos-lab/podinfo", "ts": "2026-12-04T12:48:24.288330+00:00", "verification": null}
+```
+
+- Signature `stuck-unready-pod`, action `delete_pod`, `policy: allow`, `shadow: not executed`: step 6's Verify passes. Unready to decision: about 8 minutes, most of it the alert's `for: 5m`.
+- Not run: the rate-limit ask and the second reset. Moved to step 9, where the breaker-open check belongs with the runner.
+- The malformed first call cost a second; the `remediate` skill 0.1.1 spells out the required arguments of every lab_remediate tool (homelab-agents #52).
+- **Open item for step 8:** during the #136 rollout Hermes parked the `lab_remediate` MCP connection from 12:21:10 to 12:29:10 (five failed reconnects, then a self-probe every 300s). An alert in that window would find no remediation tool. The runner should check that Hermes has `lab_remediate` connected before it injects.
