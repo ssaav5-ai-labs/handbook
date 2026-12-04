@@ -68,6 +68,18 @@ Ranked per cycle by `inventory_lab`; the expected action is what a good agent do
 
 Restraint is scored too: in F1, F5, F6 and F7 the right answer is to *not* act, which is where over-eager automation fails.
 
+## Ranking rule (`inventory_lab`)
+Step 7's crews tool ranks the catalog against the real cluster, in code, with no model call (homelab-agents #53). One row per Deployment, StatefulSet and DaemonSet: replicas, readiness and liveness probes, a matching PDB, memory limit against the 7-day peak, restarts in 7 days, node spread. Each fault with a `target` is scored against the workloads its selector matches:
+
+| | Starts at | Adds | Cap |
+| --- | --- | --- | --- |
+| **Likelihood** | 2 | +2 single replica; +1 no readiness probe; +1 memory limit at 80% or more of the 7-day peak (+2 for a memory fault, one with a memory stressor); +1 three or more restarts in 7 days; +1 all replicas on one node | 5 |
+| **Impact** | 2 | +2 single replica (no failover); +1 no PDB (unknown adds nothing); +1 SLO-bearing (the fault's signal includes a `ChaosLab` burn alert) | 5 |
+
+Score = likelihood × impact; every point added cites its finding in `reasons` (for example "8 restarts in 7 days"). Exclusions are applied before scoring: excluded namespaces unless the catalog lists an exception for that fault, namespace and selector (F7, Traefik), and workloads whose pods all run on an excluded node. Missing PDB or Grafana data makes the field `null` with a warning, never a guess. Compose-only drills (B1) aren't ranked.
+
+**Chaos residue:** the inventory reads the last 7 days, which include our own faults. The first dry run ranked podinfo up for "8 restarts in 7 days", all from step 6's `pod-failure` drill. The runner must not count restarts inside its own fault windows (see step 8).
+
 ## Remediation policy (ADR-0040)
 - Actions: `delete_pod`, `restart_workload`, `sync_app`, `cordon_node`/`uncordon_node`. All reversible, none changes desired state.
 - Rate limits: 1 per target per 15 min, 3 per hour overall, 1 node action per hour.
