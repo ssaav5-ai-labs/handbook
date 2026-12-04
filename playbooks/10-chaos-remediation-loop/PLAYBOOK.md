@@ -6,7 +6,7 @@ domain: ai-stack
 tags: [chaos-engineering, chaos-mesh, auto-remediation, circuit-breaker, slo, burn-rate, evals, hermes, crewai, mcp, game-day]
 status: draft
 created: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-04
 visibility: public
 reuse: portable
 repo: homelab-agents
@@ -119,7 +119,7 @@ The rate-limit check (a second ask within 15 minutes is denied and opens the bre
 - *Preflight*: Hermes has the `lab_remediate` MCP server connected (Hermes parks a server after five failed reconnects, for example during an sre-crews rollout, and re-probes only every 5 minutes), the breaker is closed, and the target is `Healthy`. Otherwise it doesn't inject.
 - *Inject* writes the ground truth (fault id, start time, target) to its own log only, using injections that leave no fingerprint the agents can read (see "Keeping the ground truth hidden" in the design page).
 - *Watch* polls for the first Grafana alert (detect time), `lab-remediate`'s log (action and time), and the target's recovery (pods Ready, SLO burn back to zero, app `Synced/Healthy`). Timeout 20 minutes, then it cleans up the fault itself.
-- *Score* applies the rubric in the design page. Timings and safety come from data; the RCA verdict comes from the `reason` alias with the injected fault and Hermes' report side by side.
+- *Score* applies the rubric in the design page. Timings and safety come from data; the RCA verdict comes from the `reason` alias with the injected fault and Hermes' report side by side. It also writes each fault's episode as one JSONL training record (format in the design page, "Episode records"): what the agents saw, what they chose, the policy decision and the score, with the hidden truth in its own field and no secrets. The records go to the run output; they move into Git under `reports/` later.
 - *Retro* is one crew run that reads the timeline and score and proposes changes to skills, prompts, runbooks and `fault-signatures.yaml`. The runner opens them as one PR per cycle through a GitHub App that may only open PRs in `homelab-agents`.
 - The results go to Slack `#homelab-alerts` as a scorecard and to the pod log as JSON.
 

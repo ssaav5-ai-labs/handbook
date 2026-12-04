@@ -7,7 +7,7 @@ status: active
 visibility: public
 reuse: lab-specific
 created: 2026-10-20
-updated: 2026-12-03
+updated: 2026-12-04
 ---
 
 # Open questions
@@ -47,3 +47,4 @@ updated: 2026-12-03
 | Drill 6 (budget) is untested — walked through the scenario but never fired a real budget exhaustion | ai-stack | Run a real budget-limit hit by lowering `max_budget` to $0.01 with a one-hour window, then restore | Playbook 07b |
 | How job alerts reach the job-search agent | career | A dedicated Gmail set as the LinkedIn primary email (2SV via authenticator, Yahoo secondary, alerts only), read over IMAP through the egress proxy with `BODY.PEEK`, only the LinkedIn alert sender. Never LinkedIn itself | [ADR-0036](../decisions/0036-job-search-agent-finds-human-applies.md) (accepted), playbook 09 |
 | Where the job-search agent writes drafts in `career-vault` | career | `job-search/drafts/` (private career-vault, not `main` of any public repo) | [ADR-0036](../decisions/0036-job-search-agent-finds-human-applies.md) (accepted), playbook 09 |
+| [Fine-tune a small or quantized model (QLoRA) on game-day episodes for remediation decisions?](fine-tune-remediation-model.md) | ai-stack | Not yet: collect episodes first (about 10 per three-cycle run, hundreds needed); replay-evaluate `local` and small models before training anything | After several game days |
