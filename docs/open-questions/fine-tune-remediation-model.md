@@ -12,6 +12,7 @@ related:
   - ../decisions/0040-guarded-auto-remediation-with-circuit-breaker.md
   - ../decisions/0041-chaos-game-days-score-and-improve-agents.md
   - ../domains/ai-stack/design-chaos-remediation-loop.md
+  - gpu-server-vs-mac.md
 ---
 
 # Fine-tune a small or quantized model (QLoRA) on game-day episodes for remediation decisions?
@@ -65,7 +66,7 @@ Training is cheap; the episodes are the constraint, not the GPU bill.
 
 **Serving** is the cost that matters: an L40S running 24/7 is about $1,100 a month (an H100 about $3,300). Game-day-only serving (a few hours per game day) costs a few dollars, but that's an evaluation setup, not an on-call model.
 
-**If buying hardware:** prefer a used 24 GB CUDA card in a Linux box, joined to k3s as a GPU node (Proxmox passthrough, NVIDIA GPU operator, vLLM behind its own gateway alias), over a Mac or an AMD Strix Halo machine. vLLM multi-LoRA and QLoRA training are CUDA-first, and prompt processing (prefill) speed matters for agent loops with long contexts; unified-memory machines run bigger models but prefill and serve concurrent calls slower. The Proxmox nodes are mini PCs with no room for a full-size card, so it would be a new tower. **Buy only after the replay eval** shows a small model is worth serving.
+**If buying hardware:** prefer a used 24 GB CUDA card in a Linux box, joined to k3s as a GPU node (Proxmox passthrough, NVIDIA GPU operator, vLLM behind its own gateway alias), over a Mac or an AMD Strix Halo machine. vLLM multi-LoRA and QLoRA training are CUDA-first, and prompt processing (prefill) speed matters for agent loops with long contexts; unified-memory machines run bigger models but prefill and serve concurrent calls slower. The Proxmox nodes are mini PCs with no room for a full-size card, so it would be a new tower. **Buy only after the replay eval** shows a small model is worth serving. The options and the host are in [GPU server or Mac](gpu-server-vs-mac.md).
 
 ## Prior art (checked 2026-12-04)
 - **AMaslovskyi/qwen-devops-foundation-lora:** a LoRA on Qwen3-8B, Apache 2.0, for generic DevOps Q&A; self-reported eval 0.60; little adoption. Not a remediation decision model.
