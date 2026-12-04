@@ -4,7 +4,7 @@ title: Lab agents read the cluster through a copy of Kubernetes' built-in view r
 description: The shared hermes-reader ClusterRole becomes a verbatim copy of the built-in view rules (no Secrets, RBAC, exec, port-forward or proxy) plus nodes, storage, metrics, Argo CD and monitoring reads; ConfigMaps become readable; Chaos Mesh stays hidden. Amends ADR-0023's cluster-access line.
 domain: ai-stack
 tags: [kubernetes, rbac, agents, hermes, crewai, least-privilege]
-status: proposed
+status: accepted
 created: 2026-12-04
 updated: 2026-12-04
 visibility: public
