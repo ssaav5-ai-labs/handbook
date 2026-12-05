@@ -1,7 +1,7 @@
 ---
 type: journal
 title: The first AI-factory product, a rum advent calendar tasting journal
-description: A small, real product to exercise the product change loop - its own public repo, CI to GHCR, deployed by a homelab-gitops PR - before the factory itself exists.
+description: A small, real product shipped through a homelab-gitops PR before the factory exists; its code lives in homelab-gitops for now, as a ConfigMap on a stock Python image.
 domain: products
 tags: [products, ai-factory, gitops, argo-cd, ghcr]
 status: active
@@ -21,14 +21,15 @@ Host the tasting journal for the *24 Days of Rum (Green Edition)* advent calenda
 - Started from a working single-page journal (bottle tracker, flavour lexicon, ratings, analytics, JSON/CSV export) that kept everything in the browser's `localStorage`.
 - Added a Python standard-library server: `GET /api/journal`, and `PUT /api/journal` that saves only the changed days, merged by day number, so two devices editing different days never overwrite each other. Every save keeps a rolling backup (last 50) on the volume.
 - The page still caches locally, keeps working when the server is down and syncs when it is back. On first load against an empty server it uploads the notes the browser already had.
-- New public repo `ssaav5-ai-labs/rum-journal` with the usual code-repo shape (README, `AGENTS.md`, `CLAUDE.md`), CI (gitleaks, unit tests, Docker build, container smoke test) and an image workflow that pushes `ghcr.io/ssaav5-ai-labs/rum-journal:sha-<short>` on `main`.
+- Shipped it through `homelab-gitops` only: the code sits in `platform/rum-journal/app/`, Kustomize packs it into a ConfigMap, and it runs on a pinned stock `python:3.13-slim` image. CI runs its unit tests. A change to any app file changes the ConfigMap hash, so Argo CD rolls the pod.
 - `homelab-gitops`: `apps/rum-journal.yaml` and `platform/rum-journal/` (restricted namespace, 1 Gi `local-path` PVC kept on delete per [ADR-0032](../../decisions/0032-argo-cd-apps-delete-resources-stateful-data-kept.md), non-root read-only container, default-deny NetworkPolicy with ingress only from Traefik, LAN ingress like the other lab UIs).
 
 ## What broke and how I fixed it
 Nothing yet.
 
 ## Decisions made (link ADRs)
-- None new. Small choices: the app uses the `platform` AppProject for now, because `bootstrap/project.yaml` is applied by hand and a `products` project would need a manual `kubectl apply`.
+- No product repo yet. The usual shape is one public repo per product with an image built by CI; I skipped it to get the journal up mid-calendar. It is a standard-library app, so the ConfigMap route needs no image, no registry and no secret. Move it to its own repo when it needs dependencies or a build.
+- Small choices: the app uses the `platform` AppProject for now, because `bootstrap/project.yaml` is applied by hand and a `products` project would need a manual `kubectl apply`.
 
 ## Follow-ups
 - A `products` AppProject limited to product namespaces.
