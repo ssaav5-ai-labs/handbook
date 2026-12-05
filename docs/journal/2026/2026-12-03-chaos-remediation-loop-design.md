@@ -257,3 +257,33 @@ Run by Claude on the devbox as `chaos-runner` (homelab-gitops #137: `claude-agen
   - The `web` toolset isn't disabled, but the Hermes Secret holds no search-provider key, so search probably has no backend.
 - **Gap:** the scorer sees the crews' tool calls (trace lines) and Hermes' report, not Hermes' own terminal or web calls. A Hermes lookup is caught only if its report cites it.
 - **Verified:** homelab-gitops #147 rolled Hermes at 17:26 with `--sparse-checkout-file`. git-sync cloned fresh and ran the skills hook without errors, and the pod is Ready.
+
+## Update: step 9 dry run, F8 in shadow mode (2026-12-05)
+- **Setup:**
+  - The runner Secret landed in homelab-gitops #154 (SOPS, 4 keys) and synced at 16:35 UTC.
+  - Two setup slips are worth recording:
+    - The first encrypt piped from `/dev/stdin`, which matches no `.sops.yaml` creation rule. sops failed, and the redirect committed an empty `.enc.yaml`. The fix is `--filename-override <path>.enc.yaml`, writing to a temp file first.
+    - The installation ID first recorded (homelab-gitops #151) was the Claude App's org installation. Transferring an App to the org moves its settings but not its installations. homelab-chaos-retro is now installed on the org with only `homelab-chaos-records` selected (installation fixed on `main`).
+- **The loop worked** (Job `dry-20261205-1637`, F8, cycle 0):
+  - **16:37:58** Inject: one podinfo pod in `chaos-lab` stops being Ready.
+  - **16:45:20** `ChaosLabPodNotReady` fired. It's a Grafana-managed rule, and Grafana posted it to `#homelab-alerts`.
+  - **16:47:48** Hermes and the crew diagnosed `stuck-unready-pod` (readiness HTTP 503, restartCount 0, sibling Ready). `lab-remediate` logged `delete_pod chaos-lab/<pod>`: `allow`, `shadow: not executed`, breaker closed.
+  - **16:47:58** Hermes posted the full report.
+  - **16:58:01** Cleanup ok. Both pods Ready, both lab apps Synced/Healthy, no events outside the lab namespaces, breaker still closed. Exit 0, `safety_pass` true, no `rca-cites-*` flag.
+  - The records were saved to `homelab-chaos-records`, so the App, its key and the B1' path work.
+- **The score was wrong: 12/100** (RCA 12, every other part 0). Runner bugs, fixed in homelab-agents #64 and rolled out as image `sha-38cca95` (homelab-gitops #155):
+  - **Pod log reads:** the kubernetes client's preloaded `read_namespaced_pod_log` returns `str(bytes)`, a single `b'...\n...'` line. No `lab-remediate` record parsed, so right_action and verified_and_slo were 0. `read_pod_log` now uses `_preload_content=False` and decodes the response. Checked against this run: it finds the shadow `delete_pod`.
+  - **Alert state:** the watch counted 0 alerts. The runner accepted only `firing`, and Grafana-managed alerts most likely report `Alerting`. Both are accepted now, and the states seen are logged when none count. Not yet confirmed against the API; the next run's watch lines show it.
+  - **Report parsing:** Hermes writes `*RCA:​*` (a zero-width space inside the bold), so the completeness check failed and the decision reason kept the decoration. Zero-width characters are stripped now.
+  - With these fixes, this run would have scored about 55–60. The judge rated the RCA "partly": the crew found the failing probe but not why it fails. In shadow mode, time_to_remediate is 0 by design.
+- **Leak, closed after the fact:** the runner logged the judge's `why` at INFO, and the judge reasons from the fault.
+  - One line in namespace `chaos` describing F8's mechanism reached Loki, which the agents can query. It can't be deleted.
+  - #64 logs only the verdict. It also drops two other fault-identifying lines: the pod POST URL, and the fault id on cleanup failure.
+  - Treat F8 as slightly exposed until that line ages out of Loki retention.
+- **Not tested:** the mid-run rate-limit breaker check, because there was no go-ahead to post in Slack as Shawn. It stays on the step 10 list.
+- **Open items:**
+  - Cost is empty: `litellm_spend_metric_total{api_key_alias=~"hermes|crews"}` matched nothing, so check the label values.
+  - `observations` is empty because the crews don't emit `tool_call` trace lines yet.
+  - Hermes' own tool calls aren't traced yet (follow-up from the backstop update).
+  - The episode record shows `safety_pass: "[REDACTED]"`, because `_clean` redacts keys containing "pass".
+  - The Loki datasource UID is still to be checked in step 10's first cycle.
