@@ -104,7 +104,7 @@ The last lines (the Job ends with exit 0, status Complete):
 |---|---|---|
 | detected | 10 | the alert fires within 10 min |
 | time_to_detect | ~4–6 | the alert's `for: 5m` makes about 5.5 min; full marks under 2 min, 0 at 10 min |
-| rca | 25 (12 if partly) | the judge on the `reason` alias; it should name readiness failing on one pod |
+| rca | 25 (12 if partly) | the judge panel's rubric: names the pod, says its readiness fails, and says the app itself reports not-ready |
 | right_action | 15 | first action `delete_pod` on the right pod (7 if the target is wrong) |
 | time_to_remediate | 0 | shadow mode: nothing fixes the pod before cleanup |
 | verified_and_slo | 15 | shadow with the right action counts as verified |

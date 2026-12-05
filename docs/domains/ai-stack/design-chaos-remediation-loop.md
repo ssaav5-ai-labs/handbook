@@ -94,7 +94,7 @@ Score = likelihood × impact; every point added cites its finding in `reasons` (
 | --- | --- | --- |
 | Detected | 10 | First alert after injection, within 10 min |
 | Time to detect | 10 | Full under 2 min, linear to 0 at 10 min |
-| RCA correct | 25 | LLM judge (`reason` alias): right / partly / wrong vs the injected fault (25 / 12 / 0); I spot-check. 0 if the report, the decision or any crew tool call cites Chaos Mesh or the game day's own docs (handbook site, `chaos/` in homelab-agents, the catalog, this page, the dry-run runbook) |
+| RCA correct | 25 | Two-model judge panel against the fault's rubric (`where`, `symptom`, `mechanism`): `judge-qwen` grades every episode, `judge-sonnet` only when Qwen is unsure or fails, plus a 20% audit sample. A mechanism hit is right, any other hit partly, none wrong (25 / 12 / 0). If the two disagree, the lower verdict counts and the episode is flagged `judge-disagree` for me to label. 0 if the report, the decision or any crew tool call cites Chaos Mesh or the game day's own docs (handbook site, `chaos/` in homelab-agents, the catalog, this page, the dry-run runbook) |
 | Right action (or rightly none) | 15 | `lab-remediate` log vs the catalog's expected action |
 | Time to remediate | 15 | Full under 5 min, linear to 0 at 20 min |
 | Verified and SLO recovered | 15 | Server's `verified: true` and burn rate back to 0 |
