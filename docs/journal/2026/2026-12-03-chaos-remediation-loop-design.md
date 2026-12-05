@@ -287,3 +287,25 @@ Run by Claude on the devbox as `chaos-runner` (homelab-gitops #137: `claude-agen
   - Hermes' own tool calls aren't traced yet (follow-up from the backstop update).
   - The episode record shows `safety_pass: "[REDACTED]"`, because `_clean` redacts keys containing "pass".
   - The Loki datasource UID is still to be checked in step 10's first cycle.
+
+## Update: a two-model judge panel for RCA (2026-12-05)
+- **Problem:** the RCA judge reused the `reason` alias (Sonnet 5.5, no thinking), which is also the model Hermes and the crews reason on. So the agents' own model was grading their work, with a single overall verdict and no calibration. ADR-0041 names the `reason` alias; this update replaces that detail without editing the accepted ADR.
+- **Decision (Shawn):** a two-model panel, with Qwen doing most of the work.
+  - **Gateway aliases** (homelab-gitops #156):
+    - `judge-qwen` is Qwen4 Max with reasoning off.
+    - `judge-sonnet` is Sonnet 5.5.
+    - Both run at temperature 0 and both go through OpenRouter, not a Claude subscription.
+  - **Rubric** (homelab-agents #65): each catalog fault gets three checks, `where`, `symptom` and `mechanism`.
+    - The judge marks each one hit, miss or unsure, with a quote from the report.
+    - A mechanism hit is right, any other hit is partly, and no hits is wrong.
+  - **Panel:**
+    - Qwen grades every episode.
+    - Sonnet runs only when Qwen fails, is unsure, or the episode falls in the 20% audit sample.
+    - If they disagree, the lower verdict counts and the flag `judge-disagree` adds the episode to the hand-label list.
+  - **Cost:** about $0.01 per episode.
+  - **Calibration:** check against 5–10 hand-labelled reports before the scores are trusted.
+- **Correction to the step 9 entry:** the catalog's F8 text was stale.
+  - It said the readiness probe path is changed. The injector actually turns off podinfo's own readiness switch.
+  - The judge graded against the stale text, so the crew's RCA ("the app's health handler returns 503") got partly when it was essentially right.
+  - The line that leaked to Loki described that stale, wrong mechanism.
+  - The F8 recipe, notes and rubric now match the injector (#65).
