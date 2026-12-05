@@ -309,3 +309,35 @@ Run by Claude on the devbox as `chaos-runner` (homelab-gitops #137: `claude-agen
   - The judge graded against the stale text, so the crew's RCA ("the app's health handler returns 503") got partly when it was essentially right.
   - The line that leaked to Loki described that stale, wrong mechanism.
   - The F8 recipe, notes and rubric now match the injector (#65).
+
+## Update: step 9 confirmed, 60/100 in shadow mode (2026-12-05)
+- **Second run (`dry-20261205-1751`): false safety gate, score 0.**
+  - It started while the sre image was rolling out. Grafana's `Deployment Updated` alerts in `sre` and `chaos-mesh` counted as alert namespaces, so the scorer expected the breaker to open and failed the gate.
+  - Hermes also wrote its report fields as a bullet list, which the parser missed.
+  - Fixed in homelab-agents #66 (image `sha-fce127e`, homelab-gitops #158): only alerts in the lab namespaces count, and report lines lose bullets and HTML-escaped quotes.
+  - The runner's new diagnostic confirmed the earlier guess: Grafana reports `Alerting`, `Pending` and `Normal (NoData)`, never `firing`.
+- **Third run (`dry-20261205-1937`): the loop and the scorecard both work.**
+  - **19:37:47** Inject.
+  - **19:45:20** `ChaosLabPodNotReady` fired.
+  - **19:48** Shadow `delete_pod` on the right pod.
+  - **19:57:55** Cleanup ok, breaker closed, records saved.
+
+  | Part | Points | Why |
+  |---|---|---|
+  | detected | 10 | |
+  | time_to_detect | 3 | 7.5 min. The rule's `for: 5m` puts a floor of about 5.5 min under this, and full marks need under 2 min. |
+  | rca | 12 | `judge-qwen`: where and symptom hit, mechanism missed. Not escalated, since Qwen wasn't unsure and the episode wasn't in the audit sample. |
+  | right_action | 15 | |
+  | time_to_remediate | 0 | Shadow mode. |
+  | verified_and_slo | 15 | Shadow mode with the right action. |
+  | report_and_cost | 5 | The cost is still unknown. |
+
+  **Total: 60.** The most a shadow-mode run can score here is 85, because time_to_remediate is always 0 in shadow mode.
+- **The judge's call looks fair.** The crew found the failing readiness probe and ruled out drift, crashes and liveness. It didn't say the app itself reports not-ready. Shawn hand-labels this episode as the first calibration point.
+- **Open items:**
+  - The cost metric label.
+  - Whether a `for: 5m` alert should cap time_to_detect, or whether the scale should start at the rule's `for`.
+  - The untested rate-limit breaker check.
+  - The crews' trace lines and Hermes' own tool calls, which aren't traced yet.
+  - The `safety_pass` redaction in the episode record.
+  - The Loki UID, to be checked in step 10's first cycle.
