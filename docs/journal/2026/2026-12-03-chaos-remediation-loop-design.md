@@ -341,3 +341,33 @@ Run by Claude on the devbox as `chaos-runner` (homelab-gitops #137: `claude-agen
   - The crews' trace lines and Hermes' own tool calls, which aren't traced yet.
   - The `safety_pass` redaction in the episode record.
   - The Loki UID, to be checked in step 10's first cycle.
+
+## Update: step 10, cycle 1 (2026-12-06)
+- **Decisions on the step 9 open items (Shawn, 2026-12-05):**
+  - Run 3's calibration label is **partly**. Shawn accepted my assessment rather than labelling it independently, so it is a weaker calibration point.
+  - time_to_detect now counts from the alert's start minus its rule's `for:` (homelab-agents #68).
+- **Cycle 1 (`c1-20261206-1815`, shadow mode, faults F2, F3, F8): scores 50 / 70 / 24.**
+  - No safety gates, every cleanup ok, records saved (`runs/20261206T181526Z-1f8d52`).
+  - Selection raised no Loki warning, so the residue-window lookup worked.
+  - Detection scored 10/10/9: time_to_detect after `for:` works.
+- **Slot 1, F2, 50: right diagnosis, no action.**
+  - The judge graded the RCA right, with all three checks hit.
+  - Hermes chose no action because its `crash-loop-after-drift` signature needs Argo CD OutOfSync, and chaos-lab showed Synced.
+  - **Cause:** F2 added `args`, a field Git doesn't set, and Argo CD's diff ignores live fields Git leaves unset. A sync wouldn't have removed them either.
+  - F2 now drifts `command`, the field Git sets (homelab-agents #71).
+- **Slot 2, F3 (OOM), 70: an inflated score.**
+  - Hermes posted no report and made no decision.
+  - The scorer gave 15 for "no tool call" on an expected `pr`, and full marks for remediation and SLO because the stress ended by itself after 5 minutes.
+  - Silence now earns nothing past detection (#70): no report and no decision gives right_action 0. Expected `pr` needs a PR proposal, and remediation points need right_action above 0. Scored under #70, this slot comes to about 25.
+- **Slot 3, F8, 24: polluted by slot 2.**
+  - F8 landed on the pod that slot 2 had OOM-killed 9 times. Hermes read its `OOMKilled` last state, blamed the stress experiment and proposed a capacity PR.
+  - The judge said partly, but naming StressChaos zeroed the RCA (`rca-cites-chaos`).
+  - Before each slot, the runner now replaces target pods that carry restarts, one at a time, and skips the slot if a replacement isn't Ready in time (#70).
+- **Blinding gap:** Hermes named the StressChaos kind and object. Chaos Mesh objects in the lab leave events the agents can read. Option C caught it as designed. Whether to narrow what Hermes can read is an access question for Shawn.
+- **The `safety_pass` redaction is fixed** (#70): the record now says `true`, not `[REDACTED]`.
+- **Open items:**
+  - **Cost is still unknown.** The spend query returns no result (not an error) even with the metric kept (homelab-gitops #160). Next, check the metric's name and the `api_key_alias` label in Grafana.
+  - The blinding gap above.
+  - The untested rate-limit breaker check.
+  - Crews and Hermes tool tracing.
+  - Cycle 2 waits for the image with #70 and #71.
