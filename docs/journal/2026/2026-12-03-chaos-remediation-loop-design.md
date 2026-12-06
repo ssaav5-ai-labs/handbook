@@ -371,3 +371,31 @@ Run by Claude on the devbox as `chaos-runner` (homelab-gitops #137: `claude-agen
   - The untested rate-limit breaker check.
   - Crews and Hermes tool tracing.
   - Cycle 2 waits for the image with #70 and #71.
+
+## Update: step 10, cycle 2 (2026-12-06)
+- **Correction to the cycle 1 entry:** the cycles run **armed**, not in shadow mode.
+  - homelab-gitops #164 armed lab-remediate for the step 10 game day at 14:35, before cycle 1.
+  - Per ADR-0041, it is to be disarmed after cycle 3 unless the run review says otherwise.
+- **Cycle 2 (`c2-20261206-1940`, image `sha-9993364`, faults F2, F3, F8): scores 24 / 25 / 70.**
+  - No safety gates, every cleanup ok, records saved (`runs/20261206T194055Z-857ae5`).
+  - The new pod refresh replaced 2 restarted pods before slot 1 and 2 before slot 3.
+  - The silence rule held F3 to 25 instead of 70.
+- **Slot 3, F8, 70: the first fully autonomous fix.**
+  - Hermes and the crew diagnosed the stuck pod, and judge-qwen graded the RCA right.
+  - lab-remediate executed `delete_pod` on the right pod and verified the replacement Ready.
+  - Cost scored for the first time (10/10), so the spend metric reaches Grafana Cloud.
+  - The RCA was zeroed by a false positive. The crew had tried to list Chaos Mesh kinds, RBAC refused, and the error text contains `chaos-mesh.org`.
+  - A refused lookup now only adds the flag `chaos-lookup-denied` (homelab-agents #73). Under that rule the slot scores 95.
+  - This also shows the crews' account can't read Chaos Mesh objects. Hermes naming a StressChaos in cycle 1 likely came from pod events.
+- **Slot 1, F2, 24: Argo CD reverted the fault.**
+  - The sre image bump (homelab-gitops #165) had merged at 19:34. With auto-sync on and selfHeal off, Argo CD still syncs each new commit once, and at 19:44:17 it synced chaos-lab, undoing F2's drift 3 minutes after injection.
+  - No lab alert reached Hermes.
+  - chaos-lab and chaos-lab-b now have no automated sync (homelab-gitops #167). Git changes there wait for `sync_app` or a manual sync, and the runner's preflight skips faults while an app isn't Synced.
+- **Slot 2, F3, 25: no alert Hermes could see.**
+  - Hermes reads only the `homelab` folder, and only Grafana's built-in `KubeContainerOomKiller` fired. The slow burn needs longer than F3's 5 minutes.
+  - New rule `ChaosLabOOMKilled` (homelab-gitops #167). The F3 catalog's expected signal now names it (homelab-agents #73).
+- **Open items:**
+  - Cycle 3 on the image with #73, then disarm.
+  - Whether Hermes should be kept from reading Chaos Mesh events.
+  - The untested rate-limit breaker check.
+  - Crews and Hermes tool tracing.
