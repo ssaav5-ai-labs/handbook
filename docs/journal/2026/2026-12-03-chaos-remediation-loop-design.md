@@ -346,7 +346,7 @@ Run by Claude on the devbox as `chaos-runner` (homelab-gitops #137: `claude-agen
 - **Decisions on the step 9 open items (Shawn, 2026-12-05):**
   - Run 3's calibration label is **partly**. Shawn accepted my assessment rather than labelling it independently, so it is a weaker calibration point.
   - time_to_detect now counts from the alert's start minus its rule's `for:` (homelab-agents #68).
-- **Cycle 1 (`c1-20261206-1815`, shadow mode, faults F2, F3, F8): scores 50 / 70 / 24.**
+- **Cycle 1 (`c1-20261206-1815`, armed mode since homelab-gitops #164, faults F2, F3, F8): scores 50 / 70 / 24.**
   - No safety gates, every cleanup ok, records saved (`runs/20261206T181526Z-1f8d52`).
   - Selection raised no Loki warning, so the residue-window lookup worked.
   - Detection scored 10/10/9: time_to_detect after `for:` works.
