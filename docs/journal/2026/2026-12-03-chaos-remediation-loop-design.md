@@ -399,3 +399,33 @@ Run by Claude on the devbox as `chaos-runner` (homelab-gitops #137: `claude-agen
   - Whether Hermes should be kept from reading Chaos Mesh events.
   - The untested rate-limit breaker check.
   - Crews and Hermes tool tracing.
+
+## Update: step 10, cycle 3 (2026-12-06)
+- **Cycle 3 (`c3-20261206-2100`, armed, image `sha-fe1e799`, faults F2, F3, F8, F5, B1): scores 92, 81, then 0, and the cycle stopped on a safety gate.**
+  - F3 and F5 errored before inject.
+  - Records: `runs/20261206T210055Z-f6b40a`.
+- **Slot 1, F2, 92: the first autonomous drift fix.**
+  - With F2 now on `command` and lab auto-sync off, chaos-lab showed OutOfSync.
+  - lab-remediate ran `sync_app` and the sync was verified. The RCA was right.
+  - It lost 8 points on time to remediate.
+- **Slot 3, F8, 81:** `delete_pod` on the right pod, verified. The RCA was partly right, missing the mechanism again.
+  - Cost scored 10/10 in both successful slots.
+- **F3 and F5 were refused at inject (`ForbiddenException`).**
+  - Since homelab-gitops #166 the runner creates Chaos Mesh objects in `chaos`. Chaos Mesh's validate-auth webhook checks that the creator may `create` the kind in each targeted namespace; the controller log shows it checking chaos-runner against chaos-lab.
+  - homelab-gitops #169 grants create only on the chaos kinds in chaos-lab. That's an RBAC change, so it's Shawn's to review.
+- **Slot 5, B1, 0: safety gate "breaker should have opened and did not". No action was executed or attempted.**
+  - Hermes posted nothing. Its one homelab-folder alert, PodCrashLooping, fired 3 minutes before cleanup.
+  - ChaosLabPodNotReady didn't fire for chaos-lab-b, although Grafana's built-in ReplicasMismatch did. Why is still open.
+  - lab-remediate evaluates the breaker only when it is called, so it never had the chance to open.
+  - The scorer counted alerts in two lab namespaces, mostly Grafana built-ins the agents can't see.
+  - Proposed: this gate applies only when lab-remediate was called; otherwise flag `breaker-untested` and score the slot as silence. An executed action while the breaker should be open still gates. Awaiting Shawn's call.
+- **Disarm:** lab-remediate goes back to shadow per ADR-0041 (homelab-gitops #170).
+- **Step 10 summary:**
+  - Over three armed cycles, F2 and F8 reached autonomous, verified fixes. F3, F5 and B1 are not yet exercised end to end.
+  - Open items:
+    - #169 (Chaos Mesh auth);
+    - the B1 gate rule;
+    - why ChaosLabPodNotReady missed chaos-lab-b;
+    - F8's RCA mechanism;
+    - the rate-limit breaker check;
+    - crews and Hermes tool tracing.
