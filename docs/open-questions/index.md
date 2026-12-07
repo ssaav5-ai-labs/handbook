@@ -7,7 +7,7 @@ status: active
 visibility: public
 reuse: lab-specific
 created: 2026-10-20
-updated: 2026-12-04
+updated: 2026-12-07
 ---
 
 # Open questions
@@ -39,7 +39,7 @@ updated: 2026-12-04
 | Site generator after MkDocs Material's maintenance ends (Nov 5, 2026) | meta | Stay on MkDocs 1.6.1 (pinned); evaluate Zensical | Zensical blog/plugin parity |
 | Third Proxmox node | proxmox | `pve03`, i7-12700T, 32 GB, joined 2026-11-07 | [ADR-0030](../decisions/0030-three-node-proxmox-cluster.md) |
 | What to do with pve03's spare ~17 GB | proxmox | Keep free until Backstage (playbook 08) is sized; candidates: grow `k3s-03`, self-host Langfuse (ADR-0012) or VictoriaMetrics (ADR-0021) | After playbook 08 |
-| Scored evaluations for agent reports | ai-stack | Scored chaos game days: ground truth from injected faults, timings from data, an LLM judge for the RCA, three cycles | [ADR-0041](../decisions/0041-chaos-game-days-score-and-improve-agents.md) (accepted), playbook 10 |
+| Scored evaluations for agent reports | ai-stack | Closed 2026-12-07: scored chaos game days (ground truth from injected faults, timings from data, a two-model judge panel for the RCA), first run in the [game day 1 report](../domains/ai-stack/report-chaos-game-day-1.md) | [ADR-0041](../decisions/0041-chaos-game-days-score-and-improve-agents.md) (accepted), playbook 10 |
 | A shared lab-reader ClusterRole | ai-stack | Rename when a third reader appears | Playbook 07b |
 | The crew's k8s-mcp can't read `applications.argoproj.io` — no way to check Argo CD app health from within a crew | ai-stack | Open a read-only issue upstream; a home-grown MCP tool as fallback | Playbook 07 follow-up |
 | Hermes' fallback when `investigate_alert` errors is untested — drill 5a's self-heal was too fast to catch the crew-down window | ai-stack | Trigger a follow-on alert with a fake crew URL, or add a readiness probe that reports 503 for the crew-down window | Playbook 07b |

@@ -449,3 +449,11 @@ Run by Claude on the devbox as `chaos-runner` (homelab-gitops #137: `claude-agen
   - F5 detection;
   - ChaosLabPodNotReady during B1;
   - disarm (homelab-gitops #170).
+
+## Update: alert root causes, disarm and step 11 (2026-12-07)
+- **Disarmed:** lab-remediate is back in shadow mode (homelab-gitops #170, merged 01:15 UTC).
+- **Why ChaosLabPodNotReady missed B1:** with both lab namespaces unhealthy, the converted rule's math step matched label subsets, produced duplicate series and went to Error. It is now scoped per deployment (`scope="deployment"`, homelab-gitops #174). Found through a new read-only Grafana Viewer token on the devbox.
+- **Why F5 raised no alert:** the partition did cut loadgen's traffic, but the burn-rate alerts need about 15 minutes. The new `ChaosLabTrafficFailing` fires on more than 50% errors over 2 minutes, `for: 1m` (homelab-gitops #174). The runner's `alert_for` and F5's expected signal follow it (homelab-agents #75, not yet in an image).
+- **Step 11:** [game day 1 report](../../domains/ai-stack/report-chaos-game-day-1.md). ADR-0040 and ADR-0041 were already accepted (2026-12-03), so no change. The open question on scored evaluations is closed; playbook 10 is done in the catalog.
+- **Honest headline for the report:** the scores rose mostly because the harness was fixed between cycles, and the retro crew that should write learning PRs was never built. The breaker has not been exercised in a live run.
+- **Still open:** an armed F5 and B1 run on the new alerts (the first real breaker test), a timed manual baseline, per-episode cost in the records, judge calibration labels, Hermes tool tracing.
