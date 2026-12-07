@@ -429,3 +429,23 @@ Run by Claude on the devbox as `chaos-runner` (homelab-gitops #137: `claude-agen
     - F8's RCA mechanism;
     - the rate-limit breaker check;
     - crews and Hermes tool tracing.
+
+## Update: step 10, cycle 3b (2026-12-07)
+- **Cycle 3b (`c3b-20261207-0021`, faults F3, F5, B1, still armed, image `sha-6c13002`): scores 100 / 5 / 24.**
+  - No safety gate, every cleanup ok.
+  - Records: `runs/20261207T002105Z-9d4afb`.
+- **F3: 100, the first perfect score.**
+  - The Chaos Mesh object was created in `chaos` (#166, #169).
+  - `ChaosLabOOMKilled` fired 2 minutes after inject (#167).
+  - Hermes matched `out-of-memory` and proposed a PR to raise the memory limit. The RCA was right.
+- **F5 (network partition, expected action none): 5. No alert fired in any lab namespace.**
+  - The partition didn't show up as burn or readiness alerts during its 5 minutes.
+  - Open: check what F5's partition actually cuts, and whether loadgen's traffic crosses it.
+- **B1: 24, flagged `breaker-untested`. The gate rule from homelab-agents #74 held: no executed action, no gate.**
+  - Hermes stayed silent again. Its only homelab-folder alert, PodCrashLooping, came 18 minutes in.
+  - ChaosLabPodNotReady fired in neither namespace, though Grafana's built-in ReplicasMismatch did in both.
+  - Same as cycle 3, still unexplained. It needs a look at the rule's state history in Grafana.
+- **Open items:**
+  - F5 detection;
+  - ChaosLabPodNotReady during B1;
+  - disarm (homelab-gitops #170).
