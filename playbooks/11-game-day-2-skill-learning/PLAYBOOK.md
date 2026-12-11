@@ -1,0 +1,93 @@
+---
+type: playbook
+title: Game day 2 - show the agents learning, through gated skill PRs
+description: Builds the automated skill-learning loop (exporter, retro crew, eval gate, blinding check, Slack approvals) and runs a frozen-harness game day where only skills change between cycles, so each score change traces to a merged skill PR.
+domain: ai-stack
+tags: [chaos-engineering, game-day, evals, hermes, skills, hitl, slack]
+status: draft
+created: 2026-12-11
+updated: 2026-12-11
+visibility: public
+reuse: portable
+repo: homelab-agents
+depends_on: [../10-chaos-remediation-loop]
+related:
+  - ../../docs/decisions/0044-skills-learn-through-gated-prs-with-slack-hitl.md
+  - ../../docs/decisions/0041-chaos-game-days-score-and-improve-agents.md
+  - ../../docs/decisions/0040-guarded-auto-remediation-with-circuit-breaker.md
+  - ../../docs/domains/ai-stack/report-chaos-game-day-1.md
+  - ../../docs/domains/ai-stack/howto-promote-hermes-skill.md
+blog: candidate
+---
+
+# Game day 2: show the agents learning
+
+## What you'll have at the end
+A scored game day in which only the agents' skills change between cycles. Hermes's own patches and the retro crew's lessons arrive as PRs, automated gates merge the routine ones, and you approve only security-boundary changes from your phone. The report shows each fault's score next to the skill PR that moved it.
+
+Decision: [ADR-0044](../../docs/decisions/0044-skills-learn-through-gated-prs-with-slack-hitl.md). Game day 1: [report](../../docs/domains/ai-stack/report-chaos-game-day-1.md).
+
+## Before you start 🧑
+- [ ] Game day 1 follow-ups merged that game day 2 depends on: homelab-agents #77 and #78, homelab-gitops #176 and #177.
+- [ ] GitHub mobile app installed and signed in; notifications on for review requests.
+- [ ] Slack 2FA on; `#homelab-approvals` created with notifications set to "all messages" on your phone.
+- [ ] Create two GitHub Apps (PR-only, never merge): one for the pending-skill exporter on homelab-agents, one for the retro crew. Store keys with SOPS.
+- [ ] Decide the held-out faults for the final cycle (recommended: F1 and F6, never run before). Don't tell the agents.
+
+## Kick it off
+Paste this into your AI agent from the handbook folder:
+
+> Run the playbook `playbooks/11-game-day-2-skill-learning`.
+
+## Steps
+
+### 1. Build the learning loop
+**Why:** the pieces ADR-0044 relies on don't exist yet.
+**Actions:** implement homelab-agents #79 (exporter), #80 (eval gate), #81 (blinding check), #82 (retro crew), #83 (security-boundary paths), #84 (`#homelab-approvals` cards), #85 (harness freeze and memory reset), each as its own PR.
+**Verify:** each issue's acceptance checks pass; `pytest` green.
+**Record:** update `design-chaos-remediation-loop.md` with the learning loop; journal entry.
+
+### 2. Clear the pending queue 🧑
+**Why:** game day 2 must start from known skills.
+**You do:** in Slack, ` /skills pending` (leading space). Promote or discard each entry; `lab-status` is a general health skill, not a game-day learning.
+**Verify:** ` /skills pending` is empty.
+
+### 3. Rehearse the approvals
+**Why:** a human decision that can't be made from a phone stalls the game day.
+**Actions:** send a test arm card, a test judge-disagreement card and a test `needs-human` PR card to `#homelab-approvals`; let one time out.
+**Verify:** approve and reject work from your phone; the timeout takes the safe default; a click from another user is refused; all four are in the records repo.
+
+### 4. Freeze the harness
+**Why:** score changes must come from skills, not from the rig.
+**Actions:** record the versions of the scorer, judges, fault recipes, alert rules and lab-remediate policy (#85).
+**Verify:** a test change to a frozen file blocks the next cycle.
+
+### 5. Arm 🧑
+**You do:** approve the arm card in `#homelab-approvals`.
+**Verify:** lab-remediate reports armed; the breaker is closed.
+
+### 6. Baseline cycle
+**Actions:** run F2, F3, F8, F5 and B1 with Hermes's memory reset first. No skill changes during the cycle.
+**Verify:** records hold every slot with the skill commit it ran against; the cycle digest lands in Slack.
+
+### 7. Learning window
+**Actions:** the retro crew and the exporter open skill PRs; the eval gate and blinding check run; learnings-only PRs that pass are merged by Claude; boundary PRs get a card for you.
+**You do (only if a card arrives):** approve or reject `needs-human` PRs in the GitHub mobile app; label judge disagreements in Slack.
+**Verify:** every merged PR passed both gates; git-sync has delivered the new skills to Hermes.
+
+### 8. Learning cycles
+**Actions:** repeat steps 6–7 for two or three cycles, resetting memory each time.
+**Verify:** per-fault scores recorded against each skill commit.
+
+### 9. Held-out cycle
+**Actions:** run the held-out faults alongside the repeated ones.
+**Verify:** held-out scores recorded; any drop versus the repeated faults is called out as possible overfitting.
+
+### 10. Disarm and report 🧑
+**You do:** approve the disarm card.
+**Actions:** write `docs/domains/ai-stack/report-chaos-game-day-2.md` (same shape as game day 1: summary, per-fault incident RCA and score, plus the skill PR behind each change); update the blog page with a "Game day 2: improving the agents" part.
+**Verify:** you review the report before it's published.
+
+## When it's done
+- Docs updated: ADR-0044 accepted or amended, design doc, game day 2 report, journal.
+- Success looks like: repeated faults improve and each gain links to a merged skill PR; no fault regresses; zero actions outside policy; held-out faults handled with restraint.
