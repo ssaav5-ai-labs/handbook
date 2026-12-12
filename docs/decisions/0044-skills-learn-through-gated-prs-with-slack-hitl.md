@@ -4,9 +4,9 @@ title: Agent skills learn through gated PRs; humans approve only security-bounda
 description: Hermes's own skill patches and the retro crew's lessons reach Hermes only as PRs that pass an eval gate and a blinding check; learnings-only PRs merge without a human, security-boundary changes need a human approval surfaced in Slack and given in GitHub.
 domain: ai-stack
 tags: [hermes, skills, evals, game-day, hitl, slack, auto-remediation]
-status: proposed
+status: accepted
 created: 2026-12-11
-updated: 2026-12-11
+updated: 2026-12-12
 visibility: public
 reuse: portable
 related: [0009-hermes-for-local-automation.md, 0038-claude-coordinates-changes-gitops-only-write-path.md, 0040-guarded-auto-remediation-with-circuit-breaker.md, 0041-chaos-game-days-score-and-improve-agents.md, ../domains/ai-stack/report-chaos-game-day-1.md, ../domains/ai-stack/howto-promote-hermes-skill.md]
