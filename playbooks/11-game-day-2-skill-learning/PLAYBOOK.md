@@ -6,7 +6,7 @@ domain: ai-stack
 tags: [chaos-engineering, game-day, evals, hermes, skills, hitl, slack]
 status: draft
 created: 2026-12-11
-updated: 2026-12-11
+updated: 2026-12-13
 visibility: public
 reuse: portable
 repo: homelab-agents
@@ -57,17 +57,21 @@ Paste this into your AI agent from the handbook folder:
 **Actions:** send a test arm card, a test judge-disagreement card and a test `needs-human` PR card to `#homelab-approvals`; let one time out.
 **Verify:** approve and reject work from your phone; the timeout takes the safe default; a click from another user is refused; all four are in the records repo.
 
-### 4. Freeze the harness
-**Why:** score changes must come from skills, not from the rig.
-**Actions:** record the versions of the scorer, judges, fault recipes, alert rules and lab-remediate policy (#85).
-**Verify:** a test change to a frozen file blocks the next cycle.
+### 4. Game-day mode: freeze the harness, turn Hermes memory off
+**Why:** score changes must come from skills, not from the rig or from leftover memory. Hermes has no "clear memory" command, so game days run with its memory off instead of resetting it each cycle.
+**Actions:** one homelab-gitops PR, merged before the baseline cycle and reverted after step 10:
+- `platform/hermes/managed/config.yaml`: `memory.memory_enabled: false` and `memory.user_profile_enabled: false`;
+- the runner config: `game_day: gd2`.
+
+With `game_day` set, the runner (homelab-agents #85) fingerprints the harness before every cycle: scorer, judges, fault recipes and runner code; the runner config apart from `faults`; the alert rules; lab-remediate's deployment; and Hermes's config. The first cycle writes the baseline to `game-days/gd2/harness.json` in the records repo. Any later difference, or memory left on, stops the cycle and posts a card to `#homelab-approvals`.
+**Verify:** the baseline cycle's log has a `harness` event with `baseline_recorded: true` and the skills commit. A test change to `platform/monitoring/rules.yaml` on a branch would stop the next cycle (don't merge it).
 
 ### 5. Arm 🧑
 **You do:** approve the arm card in `#homelab-approvals`.
 **Verify:** lab-remediate reports armed; the breaker is closed.
 
 ### 6. Baseline cycle
-**Actions:** run F2, F3, F8, F5 and B1 with Hermes's memory reset first. No skill changes during the cycle.
+**Actions:** run F2, F3, F8, F5 and B1. No skill changes during the cycle.
 **Verify:** records hold every slot with the skill commit it ran against; the cycle digest lands in Slack.
 
 ### 7. Learning window
@@ -76,7 +80,7 @@ Paste this into your AI agent from the handbook folder:
 **Verify:** every merged PR passed both gates; git-sync has delivered the new skills to Hermes.
 
 ### 8. Learning cycles
-**Actions:** repeat steps 6–7 for two or three cycles, resetting memory each time.
+**Actions:** repeat steps 6–7 for two or three cycles. The freeze check runs before each one.
 **Verify:** per-fault scores recorded against each skill commit.
 
 ### 9. Held-out cycle
@@ -84,7 +88,7 @@ Paste this into your AI agent from the handbook folder:
 **Verify:** held-out scores recorded; any drop versus the repeated faults is called out as possible overfitting.
 
 ### 10. Disarm and report 🧑
-**You do:** approve the disarm card.
+**You do:** approve the disarm card, then revert the game-day mode PR (memory back on, `game_day` removed).
 **Actions:** write `docs/domains/ai-stack/report-chaos-game-day-2.md` (same shape as game day 1: summary, per-fault incident RCA and score, plus the skill PR behind each change); update the blog page with a "Game day 2: improving the agents" part.
 **Verify:** you review the report before it's published.
 
