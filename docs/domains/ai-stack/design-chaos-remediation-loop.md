@@ -6,10 +6,10 @@ domain: ai-stack
 tags: [chaos-engineering, chaos-mesh, auto-remediation, circuit-breaker, slo, evals, hermes, crewai, game-day]
 status: draft
 created: 2026-12-03
-updated: 2026-12-04
+updated: 2026-12-13
 visibility: public
 reuse: portable
-related: [../../decisions/0040-guarded-auto-remediation-with-circuit-breaker.md, ../../decisions/0041-chaos-game-days-score-and-improve-agents.md, reference-sre-crews.md, reference-hermes.md, ../../decisions/0029-agent-writes-only-through-an-approval-gated-mcp-server.md, runbook-chaos-dry-run.md]
+related: [../../decisions/0040-guarded-auto-remediation-with-circuit-breaker.md, ../../decisions/0041-chaos-game-days-score-and-improve-agents.md, reference-sre-crews.md, reference-hermes.md, ../../decisions/0029-agent-writes-only-through-an-approval-gated-mcp-server.md, runbook-chaos-dry-run.md, ../../decisions/0044-skills-learn-through-gated-prs-with-slack-hitl.md]
 blog: candidate
 ---
 
@@ -132,14 +132,23 @@ The agents must not see what was injected (ADR-0041). The step 6 drill showed ho
 B and C together from cycle 1; A only if C fires in a cycle.
 
 ## How learnings land
-The retro crew proposes, the runner opens one PR per cycle in `homelab-agents`:
+Skills learn only through pull requests on `homelab-agents` that pass automated gates ([ADR-0044](../../decisions/0044-skills-learn-through-gated-prs-with-slack-hitl.md)). Two sources propose them:
 
-- Hermes skills (`alert-triage`, `remediate`): when to act, when to hold back.
-- Crew prompts (the investigator's checks).
-- `fault-signatures.yaml`: symptom → likely cause → expected action, read by the investigator and the `remediate` skill. This is the agents' *memory*, kept in Git so it is reviewed and reversible.
-- Runbooks in the handbook.
+- **Hermes itself.** Hermes runs with `skills.write_approval: true`, so its own skill writes are staged in `<HERMES_HOME>/pending/skills/`, not applied. The `skill-exporter` sidecar in Hermes's pod turns each staged write into a PR (`hermes/skill-<id>`, label `source:hermes`) as its own GitHub App, which can open branches and PRs on homelab-agents only. It restores a missing frontmatter opener, skips writes that match `main`, and deletes each record it exports.
+- **The retro crew.** With `retro: true`, after each cycle the chaos runner looks at episodes where Hermes reported but missed a root-cause check or chose the wrong action, asks the gateway's `reason` alias for one small symptom-level edit to `alert-triage` or `fault-signatures.yaml`, and opens it as a PR (`retro/<run>-s<slot>`, label `source:retro`) as homelab-chaos-retro.
 
-PRs that touch only those files may be merged by the coordinating agent on green CI. Code, RBAC and policy changes are mine.
+Every skill PR then goes through:
+
+| Gate | What it checks |
+| --- | --- |
+| `blinding` (required) | Added skill lines carry no fault IDs, chaos or game-day terms, or grading checks copied verbatim. The rules live in `sre_crews/blinding.py`, shared with the retro crew. |
+| `boundary` | Labels the PR `needs-human` if it touches the security boundary: the `remediate` skill, lab-remediate and lab-actions code, the scorer, the runner, the fault catalog, the gates themselves, CI, or a signature's action or conditions. |
+| `eval-gate` | The `skill-eval-gate` CronJob (every 15 minutes) replays recorded episodes with the base and the PR's skills, 3 samples each through the `code` alias, and fails the PR if any fault's score drops by more than 2 points. |
+| `ci` and code-owner review | As for any PR; no App can bypass `protect-main`. |
+
+Learnings-only PRs that pass are merged by the coordinating agent. `needs-human` PRs wait for me, approved from the GitHub mobile app. Judge disagreements, arm and disarm come to me as cards in the private `#homelab-approvals` channel; only my thread replies count, and a timeout takes the safe default.
+
+During a game day the harness is frozen (`game_day: <id>` in the runner config): before each cycle the runner fingerprints the scorer, judges, fault recipes, runner code and config, alert rules, lab-remediate's deployment and Hermes's config, compares them with `game-days/<id>/harness.json` in the records repo (written by the first cycle), and refuses to run if anything but the skills changed or Hermes's memory is on.
 
 ## Cost and footprint (estimate, measured in the first run)
 - Memory: Chaos Mesh controller plus two daemons about 250 to 350 Mi; podinfo, load generator, `lab-remediate`, `chaos-runner` while running about 150 Mi.
