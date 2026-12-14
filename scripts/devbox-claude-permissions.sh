@@ -62,6 +62,7 @@ path.write_text(json.dumps(cfg, indent=2) + "\n")
 print(f"{path}: " + ", ".join(f"{k} {len(perms[k])}" for k in RULES))
 PY
 
+mkdir -p "$HOME/work"
 claude_md="$HOME/work/CLAUDE.md"
 line='- Put the verb first in kubectl commands, with -n after it: `kubectl get job -n chaos`, not `kubectl -n chaos get job` (the allow rules match from the verb).'
 if ! grep -qsF 'Put the verb first in kubectl commands' "$claude_md"; then
