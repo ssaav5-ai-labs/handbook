@@ -66,9 +66,11 @@ All 🧑. Run them yourself; an agent never handles these values.
     ~/work/handbook/scripts/devbox-claude-permissions.sh
     ```
     It merges allow, ask and deny rules into `~/.claude/settings.json`, keeping anything already there, and adds the kubectl rule below to `~/work/CLAUDE.md`. Then restart the session in tmux (`/exit`, `claude remote-control`) and check `/permissions`. Run it yourself: the agent never edits its own permissions.
-    - **Allow:** reads. That means cluster state and logs (`kubectl get`, `describe`, `logs`, `wait`, `events`, `auth can-i`, `rollout status`), PR, check and Actions status, text tools, and scratch files under `/tmp/agent/`.
-    - **Ask:** anything that leaves the devbox, deletes, or can run arbitrary commands. That means `git push` and `git commit`, PR create, merge, close, comment and review, raw `gh api` (it can POST), `rm`, `curl` and `awk`.
-    - **Deny:** the agent's credentials (`~/.agent-env`, `~/.kube`, the gh config, `~/.ssh`, `env`, `printenv`, `gh auth token`, `kubectl config`), Secrets, and every kubectl write verb. RBAC refuses the writes anyway; denying them saves a pointless prompt.
+    - **Allow:** reads. That means cluster state and logs (`kubectl get`, `describe`, `logs`, `wait`, `events`, `auth can-i`, `rollout status`, also behind `timeout` for following a log in chunks), PR, check and Actions status, `gh api` reads (the records repo), text tools, and scratch files under `/tmp/agent/`.
+    - **Ask:** anything that leaves the devbox, deletes, or can run arbitrary commands. That means `git push` and `git commit` (also with `git -C`), PR create, merge, close, comment and review, `rm`, `curl`, `awk` and `python3`.
+    - **Deny:** the agent's credentials (`~/.agent-env`, `~/.kube`, the gh config, `~/.ssh`, `env`, `printenv`, `gh auth token`, `kubectl config`), Secrets, every kubectl write verb, and every `gh api` flag that writes (`-X`, `--method`, `-f`, `-F`, `--field`, `--raw-field`, `--input`), so `gh api` can only GET. RBAC refuses the kubectl writes anyway; denying them saves a pointless prompt.
+
+    The script also adds four working rules to `~/work/CLAUDE.md`: kubectl verb first; parse JSON logs with `jq -cR 'fromjson? | …'` rather than Python; read the records repo with `gh api … -H "Accept: application/vnd.github.raw"`; follow a job's log in chunks with `timeout 540 kubectl logs -f … | tee -a /tmp/agent/…`. Re-running the script after a pull applies later rounds; rules that moved between lists are retired first.
 
     These rules cut prompts; they don't make the devbox safe. Claude Code matches command text, so `bash -c` or a full path gets round a rule ([permissions docs](https://code.claude.com/docs/en/permissions)). The boundaries are the read-only RBAC identity (step 2) and the token's scopes (step 3).
 
