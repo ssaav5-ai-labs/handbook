@@ -6,7 +6,7 @@ domain: workstation
 tags: [devbox, claude-code, opencode, remote-control, rbac, autonomy]
 status: draft
 created: 2026-11-25
-updated: 2026-11-25
+updated: 2026-12-14
 visibility: public
 reuse: portable
 related: [../../decisions/0038-claude-coordinates-changes-gitops-only-write-path.md, ../../decisions/0033-dev-containers-on-a-devbox-vm.md, ../../decisions/0029-agent-writes-only-through-an-approval-gated-mcp-server.md, index.md]
@@ -61,10 +61,22 @@ All 🧑. Run them yourself; an agent never handles these values.
    Every `ask` rule becomes `deny`, so a headless `opencode run` stops and reports instead of waiting for a human. Claude Code runs it as `OPENCODE_CONFIG=~/.config/opencode-delegate.json opencode run "<task>"`.
 9. **Remote Control.** As `agent`, in `tmux new -A -s claude`: `cd ~/work && claude remote-control`, and approve it once from the Claude app. Detach with `Ctrl+b d`; it survives the laptop sleeping.
 
+10. **Claude Code permissions (added 2026-12-14).** Without this step, every read the agent did in game day 2 waited for a tap in the app. As `agent`, after `git -C ~/work/handbook pull`:
+    ```
+    ~/work/handbook/scripts/devbox-claude-permissions.sh
+    ```
+    It merges allow, ask and deny rules into `~/.claude/settings.json`, keeping anything already there, and adds the kubectl rule below to `~/work/CLAUDE.md`. Then restart the session in tmux (`/exit`, `claude remote-control`) and check `/permissions`. Run it yourself: the agent never edits its own permissions.
+    - **Allow:** reads. That means cluster state and logs (`kubectl get`, `describe`, `logs`, `wait`, `events`, `auth can-i`, `rollout status`), PR, check and Actions status, text tools, and scratch files under `/tmp/agent/`.
+    - **Ask:** anything that leaves the devbox, deletes, or can run arbitrary commands. That means `git push` and `git commit`, PR create, merge, close, comment and review, raw `gh api` (it can POST), `rm`, `curl` and `awk`.
+    - **Deny:** the agent's credentials (`~/.agent-env`, `~/.kube`, the gh config, `~/.ssh`, `env`, `printenv`, `gh auth token`, `kubectl config`), Secrets, and every kubectl write verb. RBAC refuses the writes anyway; denying them saves a pointless prompt.
+
+    These rules cut prompts; they don't make the devbox safe. Claude Code matches command text, so `bash -c` or a full path gets round a rule ([permissions docs](https://code.claude.com/docs/en/permissions)). The boundaries are the read-only RBAC identity (step 2) and the token's scopes (step 3).
+
 ## Working rules for the agent user
 - **One worktree per task:** `git -C ~/work/<repo> worktree add ~/work/wt/<repo>-<task> -b <branch> origin/main`; remove it after the PR merges. Two tasks never share a checkout.
 - **At most 2 tasks at once** on the 8 GB devbox. Raise the VM's memory in `homelab-infra` before raising this.
 - Cluster changes go by PR to `homelab-gitops`; `kubectl` is for reading. Secret-bearing files and decrypts stay denied (AGENTS.md).
+- **Verb first in kubectl commands:** `kubectl get job -n chaos`, not `kubectl -n chaos get job`. The allow rules match from the verb. A rule loose enough to allow `-n` first (`kubectl -n * get *`) would also match `kubectl -n x delete pod get y`.
 
 ## Verify
 As `agent`:
@@ -76,6 +88,7 @@ ls /home/debian                          # Permission denied
 docker ps                                # permission denied
 gh auth status                           # logged in, fine-grained token
 ```
+In Claude Code, `/permissions` lists the step 10 rules. A `kubectl get pods -n chaos-lab` runs with no prompt, and a `kubectl delete` is refused without one.
 From a Claude thread: start a Remote Control session on the devbox and ask it to report `kubectl get nodes` and the Argo CD app list. Nothing should be pasted by you.
 
 ## Undo / rollback
