@@ -9,10 +9,12 @@
   --md-primary-fg-color--light: #1b2632;
   --md-primary-fg-color--dark: #0a1016;
   --md-accent-fg-color: #e8590c;
+  --md-typeset-a-color: #c2410c;
 }
 [data-md-color-scheme="slate"] {
   --md-default-bg-color: #0d141b;
   --md-accent-fg-color: #ffa94d;
+  --md-typeset-a-color: #ffa94d;
 }
 
 /* Hero */

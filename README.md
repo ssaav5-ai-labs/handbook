@@ -8,7 +8,7 @@ Part of [ssaav5-ai-labs](https://github.com/ssaav5-ai-labs): an AI-run homelab w
 
 **Site: [ssaav5-ai-labs.github.io/handbook](https://ssaav5-ai-labs.github.io/handbook/)**
 
-<!-- screenshot: handbook site landing page (docs/img/handbook-home.png) -->
+[![Handbook site landing page](docs/assets/handbook-home.png)](https://ssaav5-ai-labs.github.io/handbook/)
 
 ## What this shows
 
@@ -27,15 +27,15 @@ flowchart TB
 
     subgraph AI["AI operations · homelab-agents"]
         direction LR
-        H["Hermes<br/>ops agent in Slack"] -->|investigate_alert| C["CrewAI SRE crews<br/>read-only MCP tools"]
-        H -->|"allow-listed fixes"| R["lab-remediate<br/>rate limits + circuit breaker"]
+        H["Hermes<br/>triages alerts in Slack"] --> C["CrewAI SRE crews<br/>read-only MCP tools"]
+        H --> R["lab-remediate<br/>allow-listed fixes,<br/>rate limits + breaker"]
         X["Chaos runner<br/>scores every incident"]
     end
 
     subgraph PL["Platform · homelab-gitops"]
         direction LR
         A["Argo CD app-of-apps<br/>SOPS-encrypted secrets"]
-        G["LLM gateway<br/>fast · code · reason aliases"]
+        G["LLM gateway<br/>fast · code · reason"]
         M["Grafana Cloud<br/>alert rules as code"]
     end
 
@@ -46,10 +46,8 @@ flowchart TB
     end
 
     HB -. "decisions and playbooks" .-> AI
-    M -->|alerts| H
-    AI -->|"pull requests"| A
-    A -->|sync| K
-    K --- P
+    AI -->|"pull requests"| PL
+    PL -->|"Argo CD sync"| IN
 
     style HB fill:#fff4d6,stroke:#e8590c,stroke-width:3px
 ```
