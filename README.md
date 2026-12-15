@@ -4,7 +4,7 @@
 
 **The knowledge base behind the lab: every architecture decision, AI-first playbook, runbook and journal entry, written for engineers and AI agents.**
 
-Part of [ssaav5-ai-labs](https://github.com/ssaav5-ai-labs): an AI-run homelab where agents operate Kubernetes behind human approval gates.
+Part of [ssaav5-ai-labs](https://github.com/ssaav5-ai-labs): an AI-native platform engineering lab, production-inspired, where AI agents operate Kubernetes behind human approval gates.
 
 **Site: [ssaav5-ai-labs.github.io/handbook](https://ssaav5-ai-labs.github.io/handbook/)**
 

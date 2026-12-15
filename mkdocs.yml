@@ -15,6 +15,10 @@ theme:
       primary: custom
       accent: custom
       toggle: {icon: material/brightness-4, name: Light mode}
+not_in_nav: |
+  domains/ai-stack/*job-search*.md
+  journal/2026/*job-search*.md
+  journal/2026/2026-11-19-playbook-09-run-review.md
 extra_css: [stylesheets/extra.css]
 plugins:
   - search
