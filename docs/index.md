@@ -32,6 +32,20 @@ hide: [navigation, toc]
 
 <p class="hb-note">Results come from a small, controlled, production-inspired lab. The evaluation deliberately includes failed runs, harness limitations and safety-gate failures; these are not production reliability metrics.</p>
 
+## Leading people and AI agents
+
+The lab applies the practices of leading an engineering team to a team of people and AI agents.
+
+| Leadership practice | How the agents are led here | Decision |
+|---|---|---|
+| **Team design: one owner per function** | Five agent teams (platform, SRE, engineering productivity, security, FinOps), with Hermes as the service desk; being built in waves | [ADR-0045](decisions/0045-run-the-lab-as-agent-teams-by-function.md) |
+| **Clear role and access** | Agents read freely through read-only tools; every write goes through a gated path | [ADR-0029](decisions/0029-agent-writes-only-through-an-approval-gated-mcp-server.md) |
+| **Delegation with limits** | A few reversible fixes run unattended, behind rate limits and a breaker that pages a human | [ADR-0040](decisions/0040-guarded-auto-remediation-with-circuit-breaker.md) |
+| **Performance reviews** | Scored chaos game days, graded by a judge the agents can't see | [ADR-0041](decisions/0041-chaos-game-days-score-and-improve-agents.md) |
+| **Coaching and growth** | Agents improve their own skills through gated PRs; humans approve only security-boundary changes | [ADR-0044](decisions/0044-skills-learn-through-gated-prs-with-slack-hitl.md) |
+| **Change management** | People and agents use the same reviewed pull-request path | [ADR-0038](decisions/0038-claude-coordinates-changes-gitops-only-write-path.md) |
+| **Continuous improvement** | A 0-5 maturity scale per function, weekly KPIs and DMAIC when one slips; being built | [ADR-0045](decisions/0045-run-the-lab-as-agent-teams-by-function.md) |
+
 ## One incident, start to finish
 
 ![Animated timeline: a config drift is detected, diagnosed, fixed and verified 13 minutes 15 seconds after the fault, with nobody watching](assets/incident-flow.svg){ .hb-flow }
