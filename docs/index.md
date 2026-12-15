@@ -30,6 +30,10 @@ hide: [navigation, toc]
 <div class="hb-stat"><span class="hb-num">40+</span><span class="hb-label">architecture decisions, each with options and trade-offs</span></div>
 </div>
 
+## One incident, start to finish
+
+![Animated timeline: a config drift is detected, diagnosed, fixed and verified 13 minutes 15 seconds after the fault, with nobody watching](assets/incident-flow.svg){ .hb-flow }
+
 ## How the layers fit
 
 Agents never change the cluster directly. They read through read-only MCP tools, fix a short allow-list of reversible faults behind rate limits and a circuit breaker, and propose everything else as a pull request that Argo CD applies.
