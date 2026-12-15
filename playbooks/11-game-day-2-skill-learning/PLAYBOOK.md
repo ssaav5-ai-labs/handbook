@@ -6,7 +6,7 @@ domain: ai-stack
 tags: [chaos-engineering, game-day, evals, hermes, skills, hitl, slack]
 status: draft
 created: 2026-12-11
-updated: 2026-12-13
+updated: 2026-12-15
 visibility: public
 reuse: portable
 repo: homelab-agents
@@ -67,20 +67,26 @@ With `game_day` set, the runner (homelab-agents #85) fingerprints the harness be
 **Verify:** the baseline cycle's log has a `harness` event with `baseline_recorded: true` and the skills commit. A test change to `platform/monitoring/rules.yaml` on a branch would stop the next cycle (don't merge it).
 
 ### 5. Arm 🧑
-**You do:** approve the arm card in `#homelab-approvals`.
-**Verify:** lab-remediate reports armed; the breaker is closed.
+**You do:** approve and merge the homelab-gitops PR that sets lab-remediate's `REMEDIATION_MODE=armed` (from the GitHub mobile app).
+**Then:** restart Hermes once lab-remediate has rolled out. Hermes doesn't reconnect its `lab_remediate` session after lab-remediate restarts, so it silently loses its actions (gd2, 2026-12-13). The same applies after any lab-remediate restart, including image bumps.
+**Verify:** lab-remediate's Deployment shows `REMEDIATION_MODE=armed` on a new pod. Hermes lists its six `lab_remediate` tools and gets `yes` from `kubectl auth can-i list pods -n chaos-lab`. The breaker is closed.
 
 ### 6. Baseline cycle
+**Before every cycle:**
+- the eval-gate CronJob is suspended (`suspend: true`), because its replays share the chaos gateway key, and on 2026-12-14 they spent its budget mid-cycle, so judge calls failed and scored 0;
+- the breaker is closed. Every cycle ends with B1, which opens it on purpose. The runner refuses to start while it's open (`cycle_stop: breaker open`).
+
+**You do:** reset the breaker in Slack (`@hermes reset lab-remediate's circuit breaker`, tap **Allow once**, check `breaker_status` says `closed`), then start the cycle from the homelab-gitops devcontainer.
 **Actions:** run F2, F3, F8, F5 and B1. No skill changes during the cycle.
 **Verify:** records hold every slot with the skill commit it ran against; the cycle digest lands in Slack.
 
 ### 7. Learning window
-**Actions:** the retro crew and the exporter open skill PRs; the eval gate and blinding check run; learnings-only PRs that pass are merged by Claude; boundary PRs get a card for you.
+**Actions:** the eval gate is unsuspended. The retro crew and the exporter open skill PRs, and the eval gate and blinding check run. Claude merges learnings-only PRs that pass. When two PRs edit the same line, the one with the better per-fault scores wins. A fault scored exactly 0 means its replays failed, not a regression. Boundary PRs come to you for review. The gate is suspended again before the next cycle. Each PR takes about 2 h in the gate (replays run one at a time), so plan the window overnight or for half a day.
 **You do (only if a card arrives):** approve or reject `needs-human` PRs in the GitHub mobile app; label judge disagreements in Slack.
 **Verify:** every merged PR passed both gates; git-sync has delivered the new skills to Hermes.
 
 ### 8. Learning cycles
-**Actions:** repeat steps 6–7 for two or three cycles. The freeze check runs before each one.
+**Actions:** repeat steps 6–7 for two or three cycles, each with the eval gate suspended and the breaker reset first. The freeze check runs before each one. A change to fingerprinted harness code mid-game-day needs a new `game_day` id and a new baseline cycle (gd2 → gd2b on 2026-12-14). Skill changes and the eval-gate CronJob don't need one.
 **Verify:** per-fault scores recorded against each skill commit.
 
 ### 9. Held-out cycle
