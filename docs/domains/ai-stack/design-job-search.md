@@ -59,7 +59,7 @@ flowchart LR
 | Hermes | `hermes` ns (exists) | Daily post, thread replies, approvals | Hold the mailbox or vault credentials |
 | `career-vault` | Private repo, Obsidian | Profile, digests, role files, drafts; status tracker | Get copied to a public repo |
 
-Code lives in `homelab-agents` (public: it's a portfolio piece), deployed by Argo CD from `homelab-gitops` in an AppProject `career`. It reuses the SRE crews' image base and conventions, with its own entry points. Nothing personal is in either repo; the criteria come from the vault at runtime.
+Code lived in `homelab-agents` (public) until 2026-12-15 and now lives in the private `homelab-job-search` repo, with its history; the Hermes skill stays in `homelab-agents`. It is deployed by Argo CD from `homelab-gitops` in an AppProject `career`. It reuses the SRE crews' image base and conventions, with its own entry points. Nothing personal is in either repo; the criteria come from the vault at runtime.
 
 ## Tools on the `job-search` MCP server
 

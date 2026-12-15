@@ -44,9 +44,12 @@ updated: 2026-12-15
 | `ai-factory` | public | planned | Reusable agents, factory pipelines, evals |
 | `<product>` | per product | planned | One repo per dev project/product, created after the factory exists |
 | `career-vault` | **private, personal account** | live | Raw journal, reflections, drafts, anything not public-safe |
+| `homelab-job-search` | **private** | live (paused) | The job-search MCP server, triage CronJob and drafting crew ([ADR-0036](../decisions/0036-job-search-agent-finds-human-applies.md)); moved out of `homelab-agents` on 2026-12-15. Its Hermes skill stays in `homelab-agents` |
 | `homelab-chaos-records` | **private** | planned | Chaos game-day episode records, which hold the hidden ground truth. A data store, not a code repo (see below) |
 
 `homelab-chaos-records` is the one exception to the org's public, protect-main defaults ([ADR-0004](../decisions/0004-github-free-org-public-repos.md)). It holds data, not code, so it has no code-repo shape and no `main` ruleset. Only the chaos runner's GitHub App writes to it, committing straight to `main`. No agent syncs or reads it, because the records are the answers the agents are scored against. A public repo, homelab-agents included, would publish them.
+
+`homelab-job-search` is the second private org repo. It is a normal code repo (CI, PRs, `AGENTS.md`), but the free plan can't enforce a `main` ruleset on a private repo, so "never push to `main`" is a rule, not a guard. Its image `ghcr.io/ssaav5-ai-labs/job-search` stays public, so the cluster needs no pull secret.
 
 Every code repo has the same shape: `README.md`, `AGENTS.md` (points to the handbook), `CLAUDE.md` (one line, `@AGENTS.md`), `playbooks/` (how the repo gets built, AI-first), `.agents/skills/` (harness-neutral Agent Skills, copied to harness-specific folders by `scripts/sync-skills.sh`) and `.devcontainer/` (the environment every agent and human works in). Repos are created when the work starts, not up front. Names are proposals until an ADR accepts them.
 
@@ -63,6 +66,7 @@ All clones live in a path that mirrors where they come from, so it scales across
     │   ├── homelab-infra/
     │   ├── homelab-gitops/
     │   ├── homelab-agents/
+    │   ├── homelab-job-search/   # private
     │   └── ai-factory/           # when it exists
     └── <your-username>/
         └── career-vault/
