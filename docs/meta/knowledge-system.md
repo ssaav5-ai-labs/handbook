@@ -91,7 +91,8 @@ handbook/
 │   ├── RUNNING.md            # the protocol an agent follows to run one
 │   └── NN-<name>/PLAYBOOK.md
 └── docs/                     # everything the site publishes
-    ├── index.md
+    ├── index.md              # landing page (hero, layers, timeline, case studies)
+    ├── stylesheets/          # extra.css for the landing page and site fonts
     ├── meta/                 # how the system works (this file)
     ├── decisions/            # ADRs, numbered, never deleted
     ├── open-questions/       # decisions not yet made

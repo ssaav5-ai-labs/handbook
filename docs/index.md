@@ -1,16 +1,124 @@
 ---
 type: explanation
 title: Handbook
-description: Entry point to the homelab, platform, SRE and AI factory knowledge base.
+description: Entry point to the homelab, platform, SRE and AI factory knowledge base - what the lab is, how the layers fit, the timeline and featured case studies.
 domain: meta
 status: active
 visibility: public
 reuse: portable
 created: 2026-10-20
-updated: 2026-10-20
+updated: 2026-12-15
+hide: [navigation, toc]
 ---
 
-# Handbook
+<div class="hb-hero" markdown>
+<p class="hb-eyebrow">ssaav5-ai-labs · platform engineering · SRE · AI operations</p>
+
+# An AI-run homelab where agents operate Kubernetes behind human approval gates
+
+<p class="hb-lede">A three-node Proxmox and k3s platform, run through GitOps like production. AI agents triage alerts, find root causes and apply a few reversible fixes on their own, inside guardrails, and every incident is scored. Every decision on the way is written down here.</p>
+
+[Read the game day report](domains/ai-stack/report-chaos-game-day-1.md){ .md-button .md-button--primary }
+[See the decisions](decisions/index.md){ .md-button }
+[Browse the code](https://github.com/ssaav5-ai-labs){ .md-button }
+</div>
+
+<div class="hb-stats" markdown>
+<div class="hb-stat"><span class="hb-num">3</span><span class="hb-label">incidents fixed and verified with nobody watching</span></div>
+<div class="hb-stat"><span class="hb-num">0</span><span class="hb-label">agent actions outside policy</span></div>
+<div class="hb-stat"><span class="hb-num">33→91</span><span class="hb-label">game day score on repeated faults, out of 100</span></div>
+<div class="hb-stat"><span class="hb-num">40+</span><span class="hb-label">architecture decisions, each with options and trade-offs</span></div>
+</div>
+
+## How the layers fit
+
+Agents never change the cluster directly. They read through read-only MCP tools, fix a short allow-list of reversible faults behind rate limits and a circuit breaker, and propose everything else as a pull request that Argo CD applies.
+
+```mermaid
+flowchart TB
+    HB["<b>handbook</b><br/>40+ ADRs · 14 playbooks · runbooks<br/>written for engineers and AI agents"]
+
+    subgraph AI["AI operations · homelab-agents"]
+        direction LR
+        H["Hermes<br/>ops agent in Slack"] -->|investigate_alert| C["CrewAI SRE crews<br/>read-only MCP tools"]
+        H -->|"allow-listed fixes"| R["lab-remediate<br/>rate limits + circuit breaker"]
+        X["Chaos runner<br/>scores every incident"]
+    end
+
+    subgraph PL["Platform · homelab-gitops"]
+        direction LR
+        A["Argo CD app-of-apps<br/>SOPS-encrypted secrets"]
+        G["LLM gateway<br/>fast · code · reason aliases"]
+        M["Grafana Cloud<br/>alert rules as code"]
+    end
+
+    subgraph IN["Infrastructure · homelab-infra"]
+        direction LR
+        K["k3s HA<br/>3 etcd servers + kube-vip"]
+        P["Proxmox<br/>3 nodes, OpenTofu"]
+    end
+
+    HB -. "decisions and playbooks" .-> AI
+    M -->|alerts| H
+    AI -->|"pull requests"| A
+    A -->|sync| K
+    K --- P
+```
+
+## Featured case studies
+
+<div class="grid cards hb-cards" markdown>
+
+-   **Chaos game day 1**
+
+    ---
+
+    Fourteen planned fault slots over three cycles, scored by a judge the agents can't see. Scores on repeated faults rose from about 33 to 91, and most of the gain came from fixing the harness, not the prompts.
+
+    [:octicons-arrow-right-24: Read the report](domains/ai-stack/report-chaos-game-day-1.md)
+
+-   **Incident: config drift, fixed unattended**
+
+    ---
+
+    A change made outside Git crash-looped a service. The agents diagnosed it, synced the app back to Git and verified the fix 13 minutes after the fault, under 6 of them agent time.
+
+    [:octicons-arrow-right-24: Read the incident report](domains/ai-stack/rca-podinfo-crashloop.html)
+
+-   **Guarded auto-remediation**
+
+    ---
+
+    Which fixes an agent may run alone, and how a fail-closed circuit breaker, rate limits and a namespace allow-list keep that safe.
+
+    [:octicons-arrow-right-24: ADR-0040](decisions/0040-guarded-auto-remediation-with-circuit-breaker.md)
+
+-   **AI-first playbooks**
+
+    ---
+
+    Every part of the lab was built by an AI agent following a written playbook, with manual steps up front and checks after each step. Fourteen so far.
+
+    [:octicons-arrow-right-24: Playbook catalog](playbooks/index.md)
+
+</div>
+
+## Timeline
+
+<div class="hb-timeline" markdown>
+
+- <span class="hb-date">20 Oct 2026</span> **Knowledge system.** One handbook repo, ADRs, AI-first playbooks. ([ADR-0001](decisions/0001-record-decisions-as-adrs.md), [ADR-0007](decisions/0007-ai-first-playbooks.md))
+- <span class="hb-date">29 Oct</span> **k3s and GitOps.** k3s with embedded etcd; Argo CD app-of-apps; secrets in Git with SOPS. ([ADR-0019](decisions/0019-gitops-with-argo-cd-app-of-apps.md), [ADR-0020](decisions/0020-secrets-in-git-with-sops-age-ksops.md))
+- <span class="hb-date">4 Nov</span> **Observability and the LLM gateway.** Alerts as code in Grafana Cloud; a vendor-neutral model gateway on k3s. ([ADR-0022](decisions/0022-llm-gateway-on-k3s.md), [ADR-0026](decisions/0026-grafana-managed-alert-rules-synced-from-git-by-ci.md))
+- <span class="hb-date">9 Nov</span> **High availability.** Third Proxmox node; three k3s servers behind kube-vip. ([ADR-0030](decisions/0030-three-node-proxmox-cluster.md), [ADR-0031](decisions/0031-k3s-three-servers-behind-kube-vip.md))
+- <span class="hb-date">9–13 Nov</span> **AI operations.** Hermes in Slack, CrewAI SRE crews behind MCP with read-only tools. ([ADR-0027](decisions/0027-crewai-crews-as-mcp-tools.md), [ADR-0029](decisions/0029-agent-writes-only-through-an-approval-gated-mcp-server.md))
+- <span class="hb-date">3 Dec</span> **Guarded remediation and chaos game days.** ([ADR-0040](decisions/0040-guarded-auto-remediation-with-circuit-breaker.md), [ADR-0041](decisions/0041-chaos-game-days-score-and-improve-agents.md))
+- <span class="hb-date">6–7 Dec</span> **Game day 1.** First unattended, verified fixes. ([report](domains/ai-stack/report-chaos-game-day-1.md))
+- <span class="hb-date">13 Dec</span> **Agents that learn.** Skills improve through gated pull requests; humans approve only security-boundary changes. ([ADR-0044](decisions/0044-skills-learn-through-gated-prs-with-slack-hitl.md))
+
+</div>
+
+## Browse by area
 
 | Area | Start here |
 |---|---|
