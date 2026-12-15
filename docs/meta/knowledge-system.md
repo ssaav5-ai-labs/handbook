@@ -93,6 +93,7 @@ handbook/
 └── docs/                     # everything the site publishes
     ├── index.md              # landing page (hero, layers, timeline, case studies)
     ├── stylesheets/          # extra.css for the landing page and site fonts
+    ├── assets/               # images used by the site and READMEs
     ├── meta/                 # how the system works (this file)
     ├── decisions/            # ADRs, numbered, never deleted
     ├── open-questions/       # decisions not yet made
