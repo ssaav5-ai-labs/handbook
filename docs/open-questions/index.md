@@ -7,7 +7,7 @@ status: active
 visibility: public
 reuse: lab-specific
 created: 2026-10-20
-updated: 2026-12-04
+updated: 2026-12-15
 ---
 
 # Open questions
@@ -33,7 +33,7 @@ updated: 2026-12-04
 | Gateway virtual keys and spend database | ai-stack | One virtual key per client with its own budget; a small Postgres on k3s | Playbook 06 (Hermes is the second client) |
 | k3s control-plane metrics (scheduler, controller manager, etcd) | k3s | Off for now; expose with k3s server flags if a problem needs them (mind the 10k-series budget) | When needed |
 | Self-manage CoreDNS with anti-affinity (k3s re-creates it with 1 replica on restart; `install.sh` re-scales it) | k3s | Later; `install.sh` re-scales the embedded CoreDNS to 2 replicas for now (not anti-affined, so it could co-locate) | |
-| Grafana Cloud contact points, policies and dashboards as code | platform | Terraform `grafana` provider in `homelab-infra`, once there's more than a handful; alert rules are already code via CI ([ADR-0026](../decisions/0026-grafana-managed-alert-rules-synced-from-git-by-ci.md)) | When the UI setup grows |
+| Grafana Cloud contact points, policies and dashboards as code | platform | Dashboards move to Git in roadmap wave 2 as part of the observability kit (SRE-08), synced by CI like alert rules ([ADR-0026](../decisions/0026-grafana-managed-alert-rules-synced-from-git-by-ci.md)); tool (Terraform `grafana` provider, Grafana's API from CI, or Grafana Foundation SDK for templates) chosen then. Contact points and policies follow when they grow | [Roadmap wave 2](../domains/operating-model/roadmap.md) |
 | How the SRE agents read metrics and logs | ai-stack | A scoped Grafana Cloud read token behind an MCP server, never in a transcript | [ADR-0028](../decisions/0028-agent-read-access-through-upstream-mcp-sidecars.md) (accepted) |
 | Observability stack | platform | Grafana Cloud free tier through Alloy (`k8s-monitoring` chart); rules in Git imported by CI into Grafana-managed rules; alerts to Slack. Self-hosted VictoriaMetrics when a third node arrives | [ADR-0021](../decisions/0021-grafana-cloud-for-monitoring.md) (accepted, amended by [ADR-0026](../decisions/0026-grafana-managed-alert-rules-synced-from-git-by-ci.md)), playbook 05 |
 | Site generator after MkDocs Material's maintenance ends (Nov 5, 2026) | meta | Stay on MkDocs 1.6.1 (pinned); evaluate Zensical | Zensical blog/plugin parity |
@@ -49,3 +49,7 @@ updated: 2026-12-04
 | Where the job-search agent writes drafts in `career-vault` | career | `job-search/drafts/` (private career-vault, not `main` of any public repo) | [ADR-0036](../decisions/0036-job-search-agent-finds-human-applies.md) (accepted), playbook 09 |
 | [Fine-tune a small or quantized model (QLoRA) on game-day episodes for remediation decisions?](fine-tune-remediation-model.md) | ai-stack | Not yet: collect episodes first (about 10 per three-cycle run, hundreds needed); replay-evaluate `local` and small models before training anything | After several game days |
 | [A GPU server or a Mac for local inference and fine-tuning?](gpu-server-vs-mac.md) | ai-stack | A used 24 GB CUDA card in a new Linux tower as a k3s GPU node; not a Mac or Strix Halo (prefill, vLLM, QLoRA). Buy only after the replay eval | After the replay eval |
+| Where the weekly KPI history lives (for scorecards and control charts) | operating-model | A few custom series pushed to Grafana Cloud (charts for free, mind the series budget), plus the weekly JSON committed for replay | Roadmap wave 1 (playbook 12) |
+| Version watcher: Renovate or a crew tool | operating-model | Renovate CLI as a CronJob with a GitHub App that can only open PRs (mature, digest pinning built in); a crew tool only if Renovate can't handle the lab's digest-pinning rules | Roadmap wave 3 |
+| Admission policy engine | operating-model | Built-in ValidatingAdmissionPolicy (no pods) in audit mode; Kyverno only if mutation or reports are needed | Roadmap wave 4 |
+| Where problem records and DMAIC projects live | operating-model | Handbook pages under the operating-model domain (public, linked from the catalogue); GitHub issues only as a work queue | Roadmap wave 2 |

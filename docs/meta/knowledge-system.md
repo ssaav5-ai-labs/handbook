@@ -7,7 +7,7 @@ status: active
 reuse: portable
 visibility: public
 created: 2026-10-20
-updated: 2026-12-04
+updated: 2026-12-15
 ---
 
 # How this knowledge system works
@@ -106,6 +106,7 @@ handbook/
     │   ├── k3s/
     │   ├── platform/         # Argo CD, observability, ingress, certs, secrets
     │   ├── ai-stack/         # LLM gateway, harnesses, Hermes, CrewAI, factory tooling
+    │   ├── operating-model/  # agent teams, function catalogue, maturity scale, roadmap
     │   ├── ai-factory/
     │   └── products/
     ├── patterns/             # role-agnostic, reusable know-how
@@ -171,7 +172,7 @@ type: adr                  # required, see table above
 # playbooks add: repo: <repo>, depends_on: [<playbook paths>]
 title: Use k3s for the lab cluster
 description: One sentence, used by search, agents and link previews.
-domain: k3s                # workstation | github | proxmox | k3s | platform | ai-stack | ai-factory | products | meta | career
+domain: k3s                # workstation | github | proxmox | k3s | platform | ai-stack | operating-model | ai-factory | products | meta | career
 tags: [kubernetes, distro]
 status: accepted           # draft | proposed | accepted | active | superseded | deprecated
 created: 2026-10-20
