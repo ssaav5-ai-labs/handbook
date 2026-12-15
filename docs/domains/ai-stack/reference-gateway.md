@@ -56,8 +56,11 @@ Each client gets its own key with per-key model lists, budgets and rate limits, 
 | master | OpenCode, dev containers | all | 115 USD/30d (global) | none |
 | hermes | Hermes Agent | fast, code | 5 USD/30d | 30 |
 | crews | SRE crews | fast, code | 5 USD/30d | 20 |
+| review-devbox | `review-pr` on the devbox (ADR-0046) | review | 5 USD/30d | 10 |
 
 ### Create a key
+
+Admin routes are not on the Ingress: port-forward first (`kubectl -n llm-gateway port-forward svc/litellm 4000:4000`) and set `LLM_GATEWAY_URL=http://localhost:4000` for this command.
 
 ```bash
 curl -s "$LLM_GATEWAY_URL/key/generate" \
