@@ -141,3 +141,6 @@
 @media screen and (min-width: 45em) {
   .md-typeset .hb-cards.grid.cards > ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Animated incident flow */
+.md-typeset img.hb-flow { width: 100%; border-radius: 14px; box-shadow: 0 18px 40px -24px rgba(15, 23, 32, 0.7); }
