@@ -53,7 +53,19 @@ From a Claude thread with the devbox connected:
 
 ### 2. Create the review key 🧑
 **Why:** its own key gives the review its own budget and its own line in the cost report (FIN-01), and the devbox's general key stays unchanged.
-**You do:** with the gateway master key, in your own shell (never the agent's), create a key with `models: ["review"]`, `max_budget: 5`, `budget_duration: 30d`, `key_alias: review-devbox` (same `/key/generate` call as in the [gateway reference](../../docs/domains/ai-stack/reference-gateway.md)). Add it to the devbox as the `agent` user: `REVIEW_GATEWAY_KEY=<key>` in `~/.agent-env`. Store it in your password manager.
+**You do:** in a plain shell in the `homelab-gitops` dev container (`hbx homelab-gitops`, not inside OpenCode), where `LLM_GATEWAY_KEY` is the master key. `/key/*` is not on the Ingress, so port-forward first:
+
+```bash
+kubectl -n llm-gateway port-forward svc/litellm 4000:4000 >/dev/null 2>&1 &
+sleep 2
+curl -s http://localhost:4000/key/generate \
+  -H "Authorization: Bearer $LLM_GATEWAY_KEY" -H 'Content-Type: application/json' \
+  -d '{"key_alias":"review-devbox","models":["review"],"max_budget":5,"budget_duration":"30d","rpm_limit":10,"metadata":{"client":"review-pr"}}' \
+  | jq -r .key
+kill %1
+```
+
+ Add it to the devbox as the `agent` user: `REVIEW_GATEWAY_KEY=<key>` in `~/.agent-env`. Store it in your password manager.
 **Verify:** the agent runs `grep -c '^REVIEW_GATEWAY_KEY=' ~/.agent-env` → `1` (never prints the value).
 **Record:** journal entry (key alias and budget, never the key).
 
