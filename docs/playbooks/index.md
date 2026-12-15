@@ -7,7 +7,7 @@ status: active
 visibility: public
 reuse: portable
 created: 2026-10-20
-updated: 2026-11-13
+updated: 2026-12-15
 ---
 
 # Playbook catalog
@@ -28,7 +28,7 @@ Each playbook is a few manual steps plus one prompt. See [how the agent runs the
 | 07  | [SRE management agents (CrewAI over MCP tools)](https://github.com/ssaav5-ai-labs/handbook/blob/main/playbooks/07-sre-crews/PLAYBOOK.md)                                                                                                                               | homelab-agents, homelab-gitops | 06         | done 2026-11-13 |
 | 08  | AI dev factory                                                                                                                                                                      | ai-factory                     | 05         | planned         |
 | 09  | [Job-search agent: finds and drafts, you apply](https://github.com/ssaav5-ai-labs/handbook/blob/main/playbooks/09-job-search/PLAYBOOK.md) | homelab-agents, homelab-gitops | 07 | done 2026-11-19, paused 2026-12-15 |
-| 10  | [Self-improving remediation loop: chaos game days that score the SRE agents](https://github.com/ssaav5-ai-labs/handbook/blob/main/playbooks/10-chaos-remediation-loop/PLAYBOOK.md) | homelab-agents, homelab-gitops | 07, 02c | planned |
-| 11  | [Game day 2: show the agents learning, through gated skill PRs](https://github.com/ssaav5-ai-labs/handbook/blob/main/playbooks/11-game-day-2-skill-learning/PLAYBOOK.md) | homelab-agents, homelab-gitops | 10 | planned |
+| 10  | [Self-improving remediation loop: chaos game days that score the SRE agents](https://github.com/ssaav5-ai-labs/handbook/blob/main/playbooks/10-chaos-remediation-loop/PLAYBOOK.md) | homelab-agents, homelab-gitops | 07, 02c | done 2026-12-07 |
+| 11  | [Game day 2: show the agents learning, through gated skill PRs](https://github.com/ssaav5-ai-labs/handbook/blob/main/playbooks/11-game-day-2-skill-learning/PLAYBOOK.md) | homelab-agents, homelab-gitops | 10 | in progress |
 
 06's skills live in `homelab-agents`; `homelab-gitops` deploys both 06 and 07. 07's code lives in `homelab-agents` (not `ai-factory`).
