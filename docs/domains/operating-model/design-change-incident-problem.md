@@ -15,7 +15,7 @@ blog: candidate
 
 # Change, incident and problem management
 
-The three ITIL practices that matter most day to day, designed as one loop: **incidents** restore service fast, **problems** find and remove the cause, **changes** carry every fix into the lab safely, and a failed change shows up as an incident. Catalogue rows: [EP-01](reference-function-catalog.md#engineering-productivity) (change), [SRE-02 and SRE-03](reference-function-catalog.md#sre) (incident, problem). Part of [ADR-0045](../../decisions/0045-run-the-lab-as-agent-teams-by-function.md) (proposed).
+The three ITIL practices that matter most day to day, designed as one loop: **incidents** restore service fast, **problems** find and remove the cause, **changes** carry every fix into the lab safely, and a failed change shows up as an incident. Catalogue rows: [EP-01](reference-function-catalog.md#engineering-productivity) (change), [SRE-02 and SRE-03](reference-function-catalog.md#sre) (incident, problem). Part of [ADR-0045](../../decisions/0045-run-the-lab-as-agent-teams-by-function.md) (accepted).
 
 ```mermaid
 flowchart LR

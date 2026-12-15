@@ -27,6 +27,7 @@ Nothing; design only.
 
 ## Decisions made (link ADRs)
 - [ADR-0045](../../decisions/0045-run-the-lab-as-agent-teams-by-function.md) proposed: five agent teams, Hermes as service desk, crews as specialists, one function card, a 0-5 maturity scale tied to ADR-0038's autonomy levels, DMAIC for improvement.
+- Later the same day: Shawn reviewed and merged it (handbook #119) and accepted ADR-0045.
 
 ## Next
 Accept or amend ADR-0045, then write playbook 12 (wave 1: owners, KPIs and the weekly scorecard).

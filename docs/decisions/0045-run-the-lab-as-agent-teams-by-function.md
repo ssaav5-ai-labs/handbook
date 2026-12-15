@@ -4,7 +4,7 @@ title: Run the lab as agent teams that own standard functions, scored on one mat
 description: The lab's operations are a catalogue of standard functions (from ITIL, SRE, DORA, NIST CSF and FinOps), each owned by an agent team and built as a Hermes skill or crew tool on one shared function card; maturity is scored 0-5 and continuous improvement follows Six Sigma's DMAIC on measured KPIs.
 domain: operating-model
 tags: [operating-model, itil, sre, dora, finops, secops, six-sigma, dmaic, hermes, crewai, agents]
-status: proposed
+status: accepted
 created: 2026-12-15
 updated: 2026-12-15
 visibility: public
