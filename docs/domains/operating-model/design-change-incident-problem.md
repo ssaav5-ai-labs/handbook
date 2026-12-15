@@ -35,7 +35,7 @@ flowchart LR
 
 - **One write path per kind of action.** Changes are PRs (ADR-0038). Runtime fixes are `lab-remediate` (guarded, ADR-0040) or `lab-actions` (one approval each, ADR-0029). Nothing else writes.
 - **Every record has an ID and lives where it is used:** incidents in Slack and the metrics store, problems and reviews in the handbook, changes in GitHub.
-- **Numbers come from code.** Timings (MTTA, MTTR, change failure rate) are computed by `ops_metrics` from Grafana history, Slack timestamps, GitHub and Argo CD, never estimated by a model.
+- **Numbers come from code.** Timings (MTTA, MTTR, change failure rate) are computed by `ops_metrics` from canonical records built from Grafana history, GitHub and Argo CD, as defined in the metrics catalogue, never estimated by a model. Slack threads are context, not the record.
 - **I am the escalation point** (incident commander, problem owner, change authority for normal changes). Agents never decide something on ADR-0038's "always human" list.
 
 ## Incident management (SRE-02)
@@ -58,7 +58,7 @@ Severity comes from the alert rule's `severity` label (set in Git), raised by He
 | Step | What happens | Who | Today | To build |
 |---|---|---|---|---|
 | Detect | Grafana rule fires | Grafana Cloud | ✅ | Alert-quality review (SRE-01) |
-| Log | Hermes opens the Slack thread; the incident ID is the alert fingerprint plus start time | Hermes | ✅ (thread) | ID and severity in the first line |
+| Log | `ops_metrics` writes the canonical incident record (ID = alert fingerprint plus start time, states fired → acknowledged → mitigated → resolved → closed, each timestamped) from Grafana's alert history; Hermes opens the Slack thread as the working space and adds context | `ops_metrics`, Hermes | ✅ thread only | Canonical record (wave 1) |
 | Categorise and prioritise | Severity, owning team (namespace label), affected SLO | Hermes `alert-triage` skill | Partly | Owner from labels (wave 1) |
 | What changed? | List PRs synced to the namespace in the last 24 h and running game days | crew tool | — | `recent_changes` tool (wave 2) |
 | Diagnose | Checks, evidence, likely cause | `investigate_alert` crew | ✅ | — |

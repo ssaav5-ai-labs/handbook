@@ -19,7 +19,7 @@ Define the standard functions the lab should run and a roadmap for Hermes and th
 
 ## What I did
 - Checked the current frameworks: ITIL Version 5 (January 2026, 34 practices in two groups), DORA's five metrics (rework rate added in 2025), the CNCF platform maturity model, the FinOps Framework (AI as a technology category) and NIST CSF 2.0.
-- Wrote the [operating model](../../domains/operating-model/index.md), the [function catalogue](../../domains/operating-model/reference-function-catalog.md) (33 functions, assessed today; SRE-08 observability kit added after Shawn pointed out SRE owns shared and reusable dashboards and rulesets), the [roadmap](../../domains/operating-model/roadmap.md) and the [DMAIC pattern](../../patterns/dmaic-for-agent-functions.md).
+- Wrote the [operating model](../../domains/operating-model/index.md), the [function catalogue](../../domains/operating-model/reference-function-catalog.md) (33 functions at first, 34 with AGT-01; assessed today; SRE-08 observability kit added after Shawn pointed out SRE owns shared and reusable dashboards and rulesets), the [roadmap](../../domains/operating-model/roadmap.md) and the [DMAIC pattern](../../patterns/dmaic-for-agent-functions.md).
 - Baseline: strongest today are resilience testing (4), incidents, capacity, change enablement and knowledge (3); weakest are engineering metrics, the IDP and security monitoring (0).
 
 ## What broke and how I fixed it
@@ -31,3 +31,4 @@ Nothing; design only.
 
 ## Next
 Accept or amend ADR-0045, then write playbook 12 (wave 1: owners, KPIs and the weekly scorecard).
+- Evening: an external review (ChatGPT) of the roadmap. Applied: strategic outcomes and design principles; build vs observation windows with overlapping waves; baseline security in wave 1, operational security in wave 2 and guardrails required before any new agent-merged change class in wave 3; cost and agent-effectiveness metrics (intervention per successful task, approval latency, cost per successful task) from wave 1; a metrics catalogue and canonical incident records; user-facing SLIs before SLOs; platform consumers defined in wave 1; a new [agent lifecycle](../../domains/operating-model/reference-agent-lifecycle.md) function (AGT-01); risks, assumptions and a failed-gate procedure. ADR-0045 unchanged (accepted); the roadmap and catalogue are living pages.
