@@ -8,11 +8,13 @@ status: draft
 visibility: public
 reuse: lab-specific
 created: 2026-11-19
-updated: 2026-11-19
+updated: 2026-12-15
 related: [index.md, reference-job-search.md, reference-gateway.md, runbook-hermes.md]
 ---
 
 # Job-search runbook
+
+> **Paused 2026-12-15.** The CronJob is suspended and the `job-search` Deployment is at 0, so the checks below fail by design until it is resumed; see the [journal entry](../../journal/2026/2026-12-15-job-search-paused.md).
 
 ## Pod down or not ready
 

@@ -6,7 +6,7 @@ domain: career
 tags: [job-search, crewai, mcp, hermes, slack, career-vault, obsidian, privacy, sops, networkpolicy]
 status: draft
 created: 2026-11-13
-updated: 2026-11-13
+updated: 2026-12-15
 visibility: public
 reuse: portable
 repo: homelab-agents
@@ -24,6 +24,8 @@ blog: candidate
 ---
 
 # A job-search agent that finds and drafts, while you apply
+
+> **Paused 2026-12-15.** The agent is shelved: the CronJob is suspended and the MCP server is scaled to 0. See the [journal entry](../../docs/journal/2026/2026-12-15-job-search-paused.md) for what was kept and how to resume.
 
 ## What you'll have at the end
 In Slack, you can paste a job ad (or a link to the employer's own job page) into `#job-search` and Hermes answers with a fit score, the reasons, and the gaps. Reply `draft` and, after one **Allow once**, a small crew writes a tailored CV summary and cover note into your private `career-vault`, with every claim checked against your CV. `applied` moves the role along a tracker that Obsidian shows as a table, and on Fridays Hermes posts your pipeline and the follow-ups that are due.

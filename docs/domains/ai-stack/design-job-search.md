@@ -6,7 +6,7 @@ domain: ai-stack
 tags: [job-search, agents, crewai, hermes, mcp, slack, obsidian, privacy]
 status: built
 created: 2026-11-13
-updated: 2026-11-19
+updated: 2026-12-15
 visibility: public
 reuse: portable
 related: [../../decisions/0036-job-search-agent-finds-human-applies.md, ../../patterns/agent-finds-human-acts.md, reference-sre-crews.md, reference-hermes.md, reference-gateway.md, ../../decisions/0027-crewai-crews-as-mcp-tools.md, ../../decisions/0029-agent-writes-only-through-an-approval-gated-mcp-server.md]
@@ -14,6 +14,8 @@ blog: candidate
 ---
 
 # Job-search agent design
+
+> **Paused 2026-12-15.** Built and then shelved; see the [journal entry](../../journal/2026/2026-12-15-job-search-paused.md) for how to resume.
 
 Status: **built** (2026-11-19, playbook 09). The decision is [ADR-0036](../../decisions/0036-job-search-agent-finds-human-applies.md); the portable idea is the [agent finds, human acts](../../patterns/agent-finds-human-acts.md) pattern. Everything personal (profile, CV, roles, drafts) lives in the private `career-vault`; this page only describes the machinery. Runtime deviations from this design are recorded in the [job-search runbook](runbook-job-search.md) and the [playbook 09 journal](../../journal/2026/2026-11-15-09-job-search.md).
 
