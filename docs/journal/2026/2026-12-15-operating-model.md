@@ -19,7 +19,7 @@ Define the standard functions the lab should run and a roadmap for Hermes and th
 
 ## What I did
 - Checked the current frameworks: ITIL Version 5 (January 2026, 34 practices in two groups), DORA's five metrics (rework rate added in 2025), the CNCF platform maturity model, the FinOps Framework (AI as a technology category) and NIST CSF 2.0.
-- Wrote the [operating model](../../domains/operating-model/index.md), the [function catalogue](../../domains/operating-model/reference-function-catalog.md) (32 functions, assessed today), the [roadmap](../../domains/operating-model/roadmap.md) and the [DMAIC pattern](../../patterns/dmaic-for-agent-functions.md).
+- Wrote the [operating model](../../domains/operating-model/index.md), the [function catalogue](../../domains/operating-model/reference-function-catalog.md) (33 functions, assessed today; SRE-08 observability kit added after Shawn pointed out SRE owns shared and reusable dashboards and rulesets), the [roadmap](../../domains/operating-model/roadmap.md) and the [DMAIC pattern](../../patterns/dmaic-for-agent-functions.md).
 - Baseline: strongest today are resilience testing (4), incidents, capacity, change enablement and knowledge (3); weakest are engineering metrics, the IDP and security monitoring (0).
 
 ## What broke and how I fixed it

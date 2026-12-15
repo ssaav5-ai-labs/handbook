@@ -49,14 +49,15 @@ Functions: CI-01, EP-05, PE-02 (owners only), SRE-01 (alert quality).
 
 ## Wave 2: SRE foundations (playbook 13)
 
-Functions: SRE-03, SRE-04, SRE-06, SRE-02 (scope review).
+Functions: SRE-03, SRE-04, SRE-06, SRE-08, SRE-02 (scope review).
 
 - SLOs for the gateway, Hermes and Argo CD as recording and burn-rate rules in Git (the `chaos-lab` SLO is the template), within the Grafana Cloud series budget.
+- **Observability kit (SRE-08):** dashboards for infrastructure and shared services (Proxmox, k3s, Argo CD, gateway, Hermes, crews) move into Git and CI syncs them to Grafana Cloud, the way alert rules already sync (ADR-0026). Templates per service type (HTTP service, worker or CronJob, LLM agent) each give a dashboard, recording and alert rules and an SLO, filled in from the namespace's catalogue labels. The three new SLOs are the first services built from the kit.
 - `problem_review` crew tool: groups the month's incidents by fault signature, draws the Pareto, opens problem records as handbook pages or issues and proposes fix PRs.
 - Monthly restore drill: one VM or etcd restore in a scratch target, timed, reported by Hermes.
 - Decide the open question on which namespaces `lab-remediate` may touch outside `chaos-lab`, using game-day evidence.
 
-**Gate:** three SLOs live for four weeks with budgets shown on the scorecard; one problem record closed by a merged fix; one restore drill reported.
+**Gate:** three SLOs live for four weeks with budgets shown on the scorecard; every shared-service dashboard comes from Git; one problem record closed by a merged fix; one restore drill reported.
 
 ## Wave 3: change and release (playbook 14)
 
@@ -97,10 +98,10 @@ Functions: FIN-01..04, CI-02.
 Functions: PE-04, PE-02, PE-01.
 
 - Backstage (ADR-0034) on `k3s-03` with the catalogue from the taxonomy (ADR-0035); every function card visible as a `System` with its owner, KPIs and runbook.
-- Golden-path templates for a new service and a new agent tool (the function card is the template).
+- Golden-path templates for a new service and a new agent tool (the function card is the template). Each template includes the observability kit by default: a new service ships with its dashboard, alerts and SLO, and the template's check fails without them. AI Factory products get the same default.
 - This is the first AI Factory product, and from here the factory's products consume these functions rather than duplicating them.
 
-**Gate:** catalogue coverage 100% of namespaces and repos; a new crew tool created from the template reaches production through the standard-change path.
+**Gate:** catalogue coverage 100% of namespaces and repos; every service has its kit dashboard, alerts and SLO; a new crew tool created from the template reaches production through the standard-change path.
 
 ## Budget and footprint
 

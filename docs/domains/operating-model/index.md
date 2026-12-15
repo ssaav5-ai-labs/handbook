@@ -26,7 +26,7 @@ The lab is run like a small platform organisation whose staff are agents. Each *
 
 | Team (Backstage `Group`) | Owns | Agents today |
 |---|---|---|
-| `sre` | Monitoring, incidents, problems, SLOs, capacity, continuity, chaos | Hermes alert triage, `investigate_alert`, `weekly_capacity_report`, `lab-remediate`, `chaos-runner` |
+| `sre` | Monitoring, incidents, problems, SLOs, capacity, continuity, chaos, and the observability kit (shared dashboards, per-service-type dashboards, rules and SLOs that every new service gets by default) | Hermes alert triage, `investigate_alert`, `weekly_capacity_report`, `lab-remediate`, `chaos-runner` |
 | `platform-engineering` | Proxmox, k3s, Argo CD, ingress, configuration and inventory, versions, the IDP | none yet (playbooks and humans) |
 | `engineering-productivity` | Change enablement, release and deployment, CI/CD, dev environments, engineering metrics, knowledge | 07b right-size PRs, gated skill PRs, the devbox delegation loop |
 | `security-operations` | Vulnerabilities, secrets and identity hygiene, access review, supply chain, audit | none yet (Dependabot, gitleaks, push protection) |
