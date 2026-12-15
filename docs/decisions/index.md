@@ -7,7 +7,7 @@ status: active
 visibility: public
 reuse: portable
 created: 2026-10-20
-updated: 2026-12-04
+updated: 2026-12-15
 ---
 
 # Decision log
@@ -55,3 +55,4 @@ updated: 2026-12-04
 | [0042](0042-lab-agents-read-through-a-copy-of-view.md) | Lab agents read through a copy of the built-in `view` role plus extras; ConfigMaps readable, Secrets/exec/proxy/Chaos Mesh never (amends 0023) | ai-stack | accepted |
 | [0043](0043-breaker-opens-on-more-than-one-unhealthy-namespace.md) | The remediation breaker opens when more than one namespace is unhealthy; `chaos-lab-b` added for the breaker drill (amends 0040) | ai-stack | accepted |
 | [0044](0044-skills-learn-through-gated-prs-with-slack-hitl.md) | Agent skills learn through gated PRs; humans approve only security-boundary changes, from Slack | ai-stack | accepted |
+| [0045](0045-run-the-lab-as-agent-teams-by-function.md) | Run the lab as agent teams that own standard functions (ITIL, SRE, DORA, NIST CSF, FinOps), scored 0-5 and improved with DMAIC | operating-model | proposed |

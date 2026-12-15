@@ -7,7 +7,7 @@ status: active
 visibility: public
 reuse: lab-specific
 created: 2026-10-20
-updated: 2026-12-04
+updated: 2026-12-15
 ---
 
 # Open questions
@@ -49,3 +49,7 @@ updated: 2026-12-04
 | Where the job-search agent writes drafts in `career-vault` | career | `job-search/drafts/` (private career-vault, not `main` of any public repo) | [ADR-0036](../decisions/0036-job-search-agent-finds-human-applies.md) (accepted), playbook 09 |
 | [Fine-tune a small or quantized model (QLoRA) on game-day episodes for remediation decisions?](fine-tune-remediation-model.md) | ai-stack | Not yet: collect episodes first (about 10 per three-cycle run, hundreds needed); replay-evaluate `local` and small models before training anything | After several game days |
 | [A GPU server or a Mac for local inference and fine-tuning?](gpu-server-vs-mac.md) | ai-stack | A used 24 GB CUDA card in a new Linux tower as a k3s GPU node; not a Mac or Strix Halo (prefill, vLLM, QLoRA). Buy only after the replay eval | After the replay eval |
+| Where the weekly KPI history lives (for scorecards and control charts) | operating-model | A few custom series pushed to Grafana Cloud (charts for free, mind the series budget), plus the weekly JSON committed for replay | Roadmap wave 1 (playbook 12) |
+| Version watcher: Renovate or a crew tool | operating-model | Renovate CLI as a CronJob with a GitHub App that can only open PRs (mature, digest pinning built in); a crew tool only if Renovate can't handle the lab's digest-pinning rules | Roadmap wave 3 |
+| Admission policy engine | operating-model | Built-in ValidatingAdmissionPolicy (no pods) in audit mode; Kyverno only if mutation or reports are needed | Roadmap wave 4 |
+| Where problem records and DMAIC projects live | operating-model | Handbook pages under the operating-model domain (public, linked from the catalogue); GitHub issues only as a work queue | Roadmap wave 2 |
