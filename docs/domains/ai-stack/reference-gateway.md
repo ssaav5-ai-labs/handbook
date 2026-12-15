@@ -71,7 +71,7 @@ curl -s "$LLM_GATEWAY_URL/key/generate" \
 
 ### Rotate a key
 
-`POST /key/regenerate` with `{"key": "sk-..."}`.
+`/key/regenerate` is a LiteLLM Enterprise feature (500 on the open-source image, checked 2026-12-15). Rotate by deleting the old key (`POST /key/delete` with `{"keys": ["sk-..."]}`) and creating a new one with the same alias and settings, then update the client's Secret or env file. Read the old key with `read -rs` so it never lands in shell history, and never paste a key into a chat or transcript; if one is pasted, rotate it.
 
 ### Revoke a key
 
