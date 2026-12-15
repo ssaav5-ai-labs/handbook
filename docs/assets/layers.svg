@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" role="img" aria-labelledby="t d">
+<title id="t">How the layers fit</title>
+<desc id="d">Three layers. AI operations (homelab-agents): Hermes, SRE crews, lab-remediate, chaos runner. Platform (homelab-gitops): Argo CD, SOPS, LLM gateway, Grafana Cloud. Infrastructure (homelab-infra): k3s HA, Proxmox, OpenTofu, devbox. Agents change the platform only through pull requests; Argo CD syncs to the cluster; alerts flow back to Hermes. The handbook holds the decisions and playbooks behind every layer.</desc>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2632"/><stop offset="1" stop-color="#0f1720"/></linearGradient>
+<marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f08c00"/></marker></defs>
+<rect width="1200" height="560" rx="18" fill="url(#bg)"/>
+<rect x="40" y="40" width="930" height="140" rx="14" fill="#16212c" stroke="#3a4653"/>
+<text x="64" y="74" fill="#f08c00" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;letter-spacing:.12em">AI OPERATIONS</text>
+<text x="64" y="96" fill="#7d8a97" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px">homelab-agents</text>
+<rect x="240" y="66" width="170" height="88" rx="10" fill="#1b2632" stroke="#f08c00" stroke-opacity=".55"/>
+<text x="325.0" y="104" text-anchor="middle" fill="#ffffff" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:16px;font-weight:600">Hermes</text>
+<text x="325.0" y="128" text-anchor="middle" fill="#aab6c2" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12.5px">triages alerts in Slack</text>
+<rect x="422" y="66" width="170" height="88" rx="10" fill="#1b2632" stroke="#f08c00" stroke-opacity=".55"/>
+<text x="507.0" y="104" text-anchor="middle" fill="#ffffff" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:16px;font-weight:600">SRE crews</text>
+<text x="507.0" y="128" text-anchor="middle" fill="#aab6c2" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12.5px">read-only MCP tools</text>
+<rect x="604" y="66" width="170" height="88" rx="10" fill="#1b2632" stroke="#f08c00" stroke-opacity=".55"/>
+<text x="689.0" y="104" text-anchor="middle" fill="#ffffff" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:16px;font-weight:600">lab-remediate</text>
+<text x="689.0" y="128" text-anchor="middle" fill="#aab6c2" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12.5px">allow-listed fixes + breaker</text>
+<rect x="786" y="66" width="170" height="88" rx="10" fill="#1b2632" stroke="#f08c00" stroke-opacity=".55"/>
+<text x="871.0" y="104" text-anchor="middle" fill="#ffffff" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:16px;font-weight:600">Chaos runner</text>
+<text x="871.0" y="128" text-anchor="middle" fill="#aab6c2" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12.5px">scores every incident</text>
+<rect x="40" y="220" width="930" height="140" rx="14" fill="#16212c" stroke="#3a4653"/>
+<text x="64" y="254" fill="#f08c00" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;letter-spacing:.12em">PLATFORM</text>
+<text x="64" y="276" fill="#7d8a97" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px">homelab-gitops</text>
+<rect x="240" y="246" width="170" height="88" rx="10" fill="#1b2632" stroke="#f08c00" stroke-opacity=".55"/>
+<text x="325.0" y="284" text-anchor="middle" fill="#ffffff" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:16px;font-weight:600">Argo CD</text>
+<text x="325.0" y="308" text-anchor="middle" fill="#aab6c2" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12.5px">app-of-apps, only write path</text>
+<rect x="422" y="246" width="170" height="88" rx="10" fill="#1b2632" stroke="#f08c00" stroke-opacity=".55"/>
+<text x="507.0" y="284" text-anchor="middle" fill="#ffffff" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:16px;font-weight:600">SOPS + KSOPS</text>
+<text x="507.0" y="308" text-anchor="middle" fill="#aab6c2" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12.5px">secrets in Git</text>
+<rect x="604" y="246" width="170" height="88" rx="10" fill="#1b2632" stroke="#f08c00" stroke-opacity=".55"/>
+<text x="689.0" y="284" text-anchor="middle" fill="#ffffff" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:16px;font-weight:600">LLM gateway</text>
+<text x="689.0" y="308" text-anchor="middle" fill="#aab6c2" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12.5px">fast · code · reason</text>
+<rect x="786" y="246" width="170" height="88" rx="10" fill="#1b2632" stroke="#f08c00" stroke-opacity=".55"/>
+<text x="871.0" y="284" text-anchor="middle" fill="#ffffff" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:16px;font-weight:600">Grafana Cloud</text>
+<text x="871.0" y="308" text-anchor="middle" fill="#aab6c2" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12.5px">alert rules as code</text>
+<rect x="40" y="400" width="930" height="140" rx="14" fill="#16212c" stroke="#3a4653"/>
+<text x="64" y="434" fill="#f08c00" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;letter-spacing:.12em">INFRASTRUCTURE</text>
+<text x="64" y="456" fill="#7d8a97" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px">homelab-infra</text>
+<rect x="240" y="426" width="170" height="88" rx="10" fill="#1b2632" stroke="#f08c00" stroke-opacity=".55"/>
+<text x="325.0" y="464" text-anchor="middle" fill="#ffffff" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:16px;font-weight:600">k3s HA</text>
+<text x="325.0" y="488" text-anchor="middle" fill="#aab6c2" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12.5px">3 etcd servers + kube-vip</text>
+<rect x="422" y="426" width="170" height="88" rx="10" fill="#1b2632" stroke="#f08c00" stroke-opacity=".55"/>
+<text x="507.0" y="464" text-anchor="middle" fill="#ffffff" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:16px;font-weight:600">Proxmox</text>
+<text x="507.0" y="488" text-anchor="middle" fill="#aab6c2" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12.5px">3 nodes</text>
+<rect x="604" y="426" width="170" height="88" rx="10" fill="#1b2632" stroke="#f08c00" stroke-opacity=".55"/>
+<text x="689.0" y="464" text-anchor="middle" fill="#ffffff" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:16px;font-weight:600">OpenTofu</text>
+<text x="689.0" y="488" text-anchor="middle" fill="#aab6c2" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12.5px">VMs from code</text>
+<rect x="786" y="426" width="170" height="88" rx="10" fill="#1b2632" stroke="#f08c00" stroke-opacity=".55"/>
+<text x="871.0" y="464" text-anchor="middle" fill="#ffffff" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:16px;font-weight:600">Devbox</text>
+<text x="871.0" y="488" text-anchor="middle" fill="#aab6c2" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12.5px">where agents work</text>
+<line x1="110" y1="182" x2="110" y2="218" stroke="#f08c00" stroke-width="2" marker-end="url(#ar)"/>
+<text x="120" y="205.0" fill="#e9eef3" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px">pull requests</text>
+<line x1="871" y1="218" x2="871" y2="182" stroke="#f08c00" stroke-width="2" marker-end="url(#ar)"/>
+<text x="881" y="205.0" fill="#e9eef3" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px">alerts</text>
+<line x1="110" y1="362" x2="110" y2="398" stroke="#f08c00" stroke-width="2" marker-end="url(#ar)"/>
+<text x="120" y="385.0" fill="#e9eef3" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px">Argo CD sync</text>
+<rect x="990" y="40" width="170" height="500" rx="14" fill="#f08c00" fill-opacity=".08" stroke="#f08c00"/>
+<text x="1075.0" y="80" text-anchor="middle" fill="#f08c00" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;letter-spacing:.12em">KNOWLEDGE</text>
+<text x="1075.0" y="102" text-anchor="middle" fill="#7d8a97" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px">handbook</text>
+<text x="1075.0" y="160" text-anchor="middle" fill="#ffffff" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:24px;font-weight:700">40+</text>
+<text x="1075.0" y="182" text-anchor="middle" fill="#aab6c2" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px">decisions</text>
+<text x="1075.0" y="255" text-anchor="middle" fill="#ffffff" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:24px;font-weight:700">14</text>
+<text x="1075.0" y="277" text-anchor="middle" fill="#aab6c2" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px">playbooks</text>
+<text x="1075.0" y="350" text-anchor="middle" fill="#ffffff" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:24px;font-weight:700">runbooks</text>
+<text x="1075.0" y="372" text-anchor="middle" fill="#aab6c2" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px">per domain</text>
+<text x="1075.0" y="445" text-anchor="middle" fill="#ffffff" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:24px;font-weight:700">journal</text>
+<text x="1075.0" y="467" text-anchor="middle" fill="#aab6c2" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px">every change</text>
+</svg>

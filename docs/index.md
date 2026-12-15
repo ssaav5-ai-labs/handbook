@@ -14,9 +14,9 @@ hide: [navigation, toc]
 <div class="hb-hero" markdown>
 <p class="hb-eyebrow">ssaav5-ai-labs · platform engineering · SRE · AI operations</p>
 
-# An AI-run homelab where agents operate Kubernetes behind human approval gates
+# An AI-native platform engineering lab where agents operate Kubernetes behind human approval gates
 
-<p class="hb-lede">A three-node Proxmox and k3s platform, run through GitOps like production. AI agents triage alerts, find root causes and apply a few reversible fixes on their own, inside guardrails, and every incident is scored. Every decision on the way is written down here.</p>
+<p class="hb-lede">A production-inspired platform on three Proxmox nodes and HA k3s, run through GitOps. AI agents triage alerts, find root causes and apply a few reversible fixes on their own, inside guardrails, and every incident is scored. Every decision on the way is written down here.</p>
 
 [Read the game day report](domains/ai-stack/report-chaos-game-day-1.md){ .md-button .md-button--primary }
 [See the decisions](decisions/index.md){ .md-button }
@@ -30,6 +30,8 @@ hide: [navigation, toc]
 <div class="hb-stat"><span class="hb-num">40+</span><span class="hb-label">architecture decisions, each with options and trade-offs</span></div>
 </div>
 
+<p class="hb-note">Results come from a small, controlled, production-inspired lab. The evaluation deliberately includes failed runs, harness limitations and safety-gate failures; these are not production reliability metrics.</p>
+
 ## One incident, start to finish
 
 ![Animated timeline: a config drift is detected, diagnosed, fixed and verified 13 minutes 15 seconds after the fault, with nobody watching](assets/incident-flow.svg){ .hb-flow }
@@ -38,34 +40,7 @@ hide: [navigation, toc]
 
 Agents never change the cluster directly. They read through read-only MCP tools, fix a short allow-list of reversible faults behind rate limits and a circuit breaker, and propose everything else as a pull request that Argo CD applies.
 
-```mermaid
-flowchart TB
-    HB["<b>handbook</b><br/>40+ ADRs · 14 playbooks · runbooks<br/>written for engineers and AI agents"]
-
-    subgraph AI["AI operations · homelab-agents"]
-        direction LR
-        H["Hermes<br/>triages alerts in Slack"] --> C["CrewAI SRE crews<br/>read-only MCP tools"]
-        H --> R["lab-remediate<br/>allow-listed fixes,<br/>rate limits + breaker"]
-        X["Chaos runner<br/>scores every incident"]
-    end
-
-    subgraph PL["Platform · homelab-gitops"]
-        direction LR
-        A["Argo CD app-of-apps<br/>SOPS-encrypted secrets"]
-        G["LLM gateway<br/>fast · code · reason"]
-        M["Grafana Cloud<br/>alert rules as code"]
-    end
-
-    subgraph IN["Infrastructure · homelab-infra"]
-        direction LR
-        K["k3s HA<br/>3 etcd servers + kube-vip"]
-        P["Proxmox<br/>3 nodes, OpenTofu"]
-    end
-
-    HB -. "decisions and playbooks" .-> AI
-    AI -->|"pull requests"| PL
-    PL -->|"Argo CD sync"| IN
-```
+![Layer diagram: AI operations (Hermes, SRE crews, lab-remediate, chaos runner) changes the platform only through pull requests; the platform (Argo CD, SOPS, LLM gateway, Grafana Cloud) syncs to the infrastructure (k3s HA, Proxmox, OpenTofu, devbox) and sends alerts back; the handbook holds 40+ decisions and 14 playbooks](assets/layers.svg){ .hb-flow }
 
 ## Featured case studies
 
