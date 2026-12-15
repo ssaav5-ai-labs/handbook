@@ -5,11 +5,17 @@ repo_url: https://github.com/ssaav5-ai-labs/handbook
 theme:
   name: material
   features: [navigation.sections, navigation.indexes, search.suggest, content.code.copy]
+  font: {text: Geist, code: Geist Mono}
   palette:
     - scheme: default
+      primary: custom
+      accent: custom
       toggle: {icon: material/brightness-7, name: Dark mode}
     - scheme: slate
+      primary: custom
+      accent: custom
       toggle: {icon: material/brightness-4, name: Light mode}
+extra_css: [stylesheets/extra.css]
 plugins:
   - search
   - blog:
@@ -24,6 +30,10 @@ plugins:
 markdown_extensions:
   - admonition
   - attr_list
+  - md_in_html
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
   - tables
   - toc: {permalink: true}
   - pymdownx.details

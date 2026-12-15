@@ -1,0 +1,222 @@
+<title>Incident Report podinfo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an incident report a staff SRE would hand to a review meeting
+   IDEA a flight-recorder strip: one true-scale time axis that every section hangs off
+   PICTURE the incident timeline, 21:00 to 21:16, service state band plus signal and agent lanes
+   COLOUR aluminium ground, black ink, orange #ff4f00 for the fault, green for restored, grey for agent work
+   TYPE Geist 600 display + Geist text, Geist Mono for identifiers
+   LAYOUT laptop: title and verdict left, key figures right, full-width timeline beneath; phone: stacked, timeline scrolls inside its box */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#ffffff,#1c1d20);--ink:light-dark(#111214,#ececee);--mute:light-dark(#5d6168,#a2a6ad);--rule:light-dark(#cfd2d6,#33363b);--hot:#ff4f00;--ok:light-dark(#0b8a4a,#3ccf7f);--agent:light-dark(#3a3f47,#c7cbd1);--soft:light-dark(#f4f5f6,#232428)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+code,.mono{font-family:"Geist Mono",ui-monospace,monospace;font-size:.88em;overflow-wrap:anywhere}
+h1{font-size:clamp(30px,4.2vw,48px);line-height:1.05;letter-spacing:-.02em;font-weight:600;margin:.2em 0 .35em}
+h2{font-size:24px;letter-spacing:-.01em;font-weight:600;margin:0 0 .5em;line-height:1.2}
+h3{font-size:16px;font-weight:600;margin:1.2em 0 .3em}
+p{margin:.4em 0 .8em;max-width:72ch}
+.head{display:grid;gap:28px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:end}
+.status{display:flex;flex-wrap:wrap;gap:8px;font-size:14px}
+.pill{border:1px solid var(--rule);background:var(--card);padding:3px 10px;border-radius:99px;white-space:nowrap}
+.pill.hot{border-color:var(--hot);color:var(--hot)}.pill.ok{border-color:var(--ok);color:var(--ok)}
+.lede{font-size:18px;max-width:62ch}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.figs div{background:var(--card);padding:14px 16px}
+.figs b{display:block;font-size:clamp(26px,3vw,34px);font-weight:600;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.figs span{font-size:13px;color:var(--mute)}
+.panel{background:var(--card);border:1px solid var(--rule);padding:20px clamp(14px,2vw,24px)}
+.fig{position:relative;height:280px;margin-top:8px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Geist,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px}
+td.t{white-space:nowrap;font-variant-numeric:tabular-nums;font-family:"Geist Mono",monospace;font-size:13px}
+.why{counter-reset:w;list-style:none;padding:0;margin:0}
+.why li{counter-increment:w;padding:10px 0 10px 44px;border-bottom:1px solid var(--rule);position:relative}
+.why li::before{content:counter(w);position:absolute;left:0;top:8px;width:28px;height:28px;border-radius:50%;border:1px solid var(--hot);color:var(--hot);display:grid;place-items:center;font-size:13px;font-weight:600}
+.matrix{display:grid;grid-template-columns:minmax(110px,1.4fr) repeat(3,minmax(0,1fr));gap:4px;font-size:13px}
+.matrix .c{padding:10px 8px;border-radius:2px;min-height:44px}
+.matrix .h{color:var(--mute);font-weight:600;padding:4px 8px}
+.o-fix{background:var(--ok);color:#fff}.o-pr{background:color-mix(in srgb,var(--ok) 35%,var(--card));}.o-rep{background:var(--soft);border:1px solid var(--rule)}.o-miss{background:color-mix(in srgb,var(--hot) 18%,var(--card));border:1px solid var(--hot)}.o-na{background:transparent;border:1px dashed var(--rule);color:var(--mute)}
+.bars .row{display:grid;grid-template-columns:minmax(96px,9em) minmax(0,1fr) 4.5em;gap:10px;align-items:center;margin:10px 0;font-size:13px}
+.track{display:flex;height:22px;background:var(--soft)}
+.track span{height:100%}
+.s1{background:var(--rule)}.s2{background:var(--agent)}.s3{background:var(--ok)}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.check li{margin:.3em 0}
+.meta{font-size:13px;color:var(--mute)}
+details summary{cursor:pointer;font-weight:600;padding:6px 0}
+@media(max-width:860px){.head,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.fig{height:300px}}
+</style>
+
+<div class="band"><div class="wrap">
+  <div class="status">
+    <span class="pill ok">Resolved, verified</span>
+    <span class="pill">SEV-3</span>
+    <span class="pill">chaos-lab / podinfo</span>
+    <span class="pill">Auto-remediated</span>
+    <span class="pill mono">INC-20261206-2108</span>
+  </div>
+  <div class="head">
+    <div>
+      <h1>A config change outside Git crash-looped podinfo for 13 minutes</h1>
+      <p class="lede">An invalid flag in the podinfo container command (Deployment revision 6) stopped the new pod from starting. One of two replicas served traffic throughout. Hermes matched the drift pattern and lab-remediate synced the app back to Git without a human. The fix was verified Synced and Healthy at 21:14:12 UTC.</p>
+    </div>
+    <div class="figs" aria-label="Key figures">
+      <div><b>7m 22s</b><span>Change to actionable alert</span></div>
+      <div><b>5m 52s</b><span>Alert to verified fix</span></div>
+      <div><b>13m 14s</b><span>Time to restore</span></div>
+      <div><b>1 of 2</b><span>Replicas down at peak</span></div>
+    </div>
+  </div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap panel">
+  <h2>Detection waited 7 minutes on the alert; the fix landed 70 seconds after the crew's diagnosis</h2>
+  <div class="fig" id="tl"></div>
+  <div class="legend"><span><i style="background:var(--hot)"></i>Degraded</span><span><i style="background:var(--ok)"></i>Healthy</span><span><i style="background:var(--agent)"></i>Agent work</span><span><i style="border:2px solid var(--ink);border-radius:50%"></i>Event</span></div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap two">
+  <section>
+    <h2>Impact was capacity, not errors</h2>
+    <ul class="check">
+      <li><b>Users:</b> no failed requests attributed. The old ReplicaSet (revision 5) kept one healthy pod serving the load generator.</li>
+      <li><b>Capacity:</b> 1 of 2 replicas for 13 minutes; the Deployment hit <code>ProgressDeadlineExceeded</code>.</li>
+      <li><b>SLO:</b> no burn-rate alert fired; error budget unaffected.</li>
+      <li><b>Blast radius:</b> one Deployment in one namespace. No other namespace alerting, so the breaker stayed closed.</li>
+    </ul>
+    <h2 style="margin-top:1.2em">Root cause</h2>
+    <ol class="why">
+      <li>The pod exits at start with <code>Error: unknown flag: --not-a-real-flag</code>, exit code 2.</li>
+      <li>Deployment revision 6 added that flag to the container <code>command</code>.</li>
+      <li>The change was made to the live object, not in Git, so Argo CD showed the app <b>OutOfSync</b>.</li>
+      <li>Nothing stops direct edits to this namespace, and no alert fires on OutOfSync, so the first signal was the readiness alert's 5-minute wait.</li>
+    </ol>
+  </section>
+  <section>
+    <h2>Resolution held on the first try</h2>
+    <table>
+      <tr><th>Step</th><th>Result</th></tr>
+      <tr><td>Signature</td><td><code>crash-loop-after-drift</code>, confidence high (crew)</td></tr>
+      <tr><td>Action</td><td><code>sync_app(chaos-lab)</code>: Argo CD restores Git's revision 5</td></tr>
+      <tr><td>Policy</td><td>allow; mode armed; breaker closed; within rate limits</td></tr>
+      <tr><td>Verified</td><td>sync=Synced, health=Healthy, Deployment 2/2 ready</td></tr>
+      <tr><td>Human steps</td><td>None</td></tr>
+    </table>
+    <h3>Evidence the crew used</h3>
+    <ul class="check">
+      <li>Pod: Running, not Ready, CrashLoopBackOff, 7 restarts, last exit 2 on k3s-02.</li>
+      <li>Logs (current and previous): the unknown-flag error, then usage text.</li>
+      <li>ReplicaSets: new <code>podinfo-df6b5468</code> 0 ready; old <code>podinfo-7bcbc5d6c7</code> 1 ready.</li>
+      <li>Events: readiness probe refused on port 9898, repeated BackOff.</li>
+    </ul>
+    <p class="meta">23 read-only tool calls between 21:11:18 and 21:13:02</p>
+  </section>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap panel">
+  <h2>Pattern: drift and stuck pods are now fixed unattended; OOM goes to a PR; partitions are still blind</h2>
+  <p class="meta">Every incident in chaos-lab and chaos-lab-b on 6 and 7 December, by failure class and review cycle.</p>
+  <div class="two" style="margin-top:12px">
+    <div>
+      <h3>Outcome by failure class</h3>
+      <div class="matrix" id="mx"></div>
+      <div class="legend"><span><i class="o-fix"></i>Fixed unattended</span><span><i class="o-pr"></i>PR proposed</span><span><i class="o-rep"></i>Reported, no fix</span><span><i class="o-miss"></i>Missed</span></div>
+    </div>
+    <div>
+      <h3>Where the time goes in unattended fixes</h3>
+      <div class="bars" id="bars"></div>
+      <div class="legend"><span><i class="s1"></i>Waiting for alert</span><span><i class="s2"></i>Agents diagnose and act</span><span><i class="s3"></i>Verify</span></div>
+      <p class="meta">Alert rules set most of the time to restore. Once an alert fires, a stuck pod is fixed in under 3 minutes; drift takes longer because the crew investigates before syncing.</p>
+    </div>
+  </div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap two">
+  <section>
+    <h2>Follow-ups</h2>
+    <table>
+      <tr><th>Action</th><th>Type</th><th>Owner</th></tr>
+      <tr><td>Alert on Argo CD OutOfSync for lab apps, for: 1m</td><td>Detect sooner</td><td>Shawn</td></tr>
+      <tr><td>Admission policy: deny direct edits to Deployments in lab namespaces except from Argo CD</td><td>Prevent</td><td>Shawn</td></tr>
+      <tr><td>Hermes acts on OutOfSync plus CrashLoopBackOff without waiting for the crew's full sweep</td><td>Faster fix</td><td>Agents (skill PR)</td></tr>
+    </table>
+  </section>
+  <section>
+    <h2>What went well, what didn't</h2>
+    <ul class="check">
+      <li><b>Well:</b> right cause on the first pass, right action, verified, no human involved.</li>
+      <li><b>Well:</b> the policy engine and breaker logged every decision.</li>
+      <li><b>Not well:</b> 3m 42s before any signal, and 7m 22s before the alert Hermes acts on.</li>
+      <li><b>Not well:</b> the crew read the same pod and logs three times; a tighter checklist would cut about a minute.</li>
+    </ul>
+  </section>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap">
+  <details class="panel"><summary>Full timeline (UTC)</summary>
+    <div class="scroll"><table id="tt"><tr><th>Time</th><th>Source</th><th>Event</th></tr></table></div>
+  </details>
+  <p class="meta" style="margin-top:14px">Written by Hermes and the SRE crew from read-only cluster data, 2026-12-06 21:14 UTC. Times are UTC. Reviewed: pending.</p>
+</div></div>
+
+<script>
+{
+const T0=Date.UTC(2026,11,6,21,0,0);
+const t=s=>{const[h,m,x]=s.split(':').map(Number);return Date.UTC(2026,11,6,h,m,x)};
+const ev=[
+ ['21:00:58','change','Deployment podinfo revision 6 rolls out with an invalid flag'],
+ ['21:04:40','signal','Grafana: Deployment Updated (info)'],
+ ['21:08:20','signal','ChaosLabPodNotReady fires (warning)'],
+ ['21:11:18','agent','Crew starts investigation (23 read-only calls)'],
+ ['21:13:02','agent','Crew finishes: crash loop after drift, confidence high'],
+ ['21:13:57','fix','lab-remediate: sync_app(chaos-lab) executed, policy allow'],
+ ['21:14:12','fix','Verified: Synced, Healthy, 2/2 ready'],
+ ['21:14:30','agent','Hermes posts the report to Slack']];
+document.getElementById('tt').insertAdjacentHTML('beforeend',ev.map(e=>`<tr><td class="t">${e[0]}</td><td>${e[1]}</td><td>${e[2]}</td></tr>`).join(''));
+const s=document.getElementById('tl');
+const short=['Change','Info alert','Alert fires','Crew starts','Diagnosis','Sync','Verified','Report'];
+const draw=()=>{
+ const W=s.clientWidth,H=s.clientHeight,L=W<520?8:90,R=16,a=T0,b=t('21:16:00');
+ const x=v=>L+(v-a)/(b-a)*(W-L-R);
+ const lanes=W<520?[[52,'Service'],[132,'Signals'],[200,'Agents']]:[[44,'Service'],[120,'Signals'],[196,'Agents']];
+ let o='';
+ for(let m=0;m<=16;m+=W<520?4:2){const X=x(a+m*60000);o+=`<line x1="${X}" x2="${X}" y1="24" y2="${H-26}" stroke="var(--rule)"/><text x="${X}" y="${H-8}" text-anchor="middle">21:${String(m).padStart(2,'0')}</text>`}
+ if(W>=520)lanes.forEach(l=>o+=`<text x="0" y="${l[0]+5}" style="fill:var(--mute)">${l[1]}</text>`);
+ const y0=lanes[0][0];
+ o+=`<rect x="${x(a)}" y="${y0-14}" width="${x(t('21:00:58'))-x(a)}" height="28" fill="var(--ok)"/>`;
+ o+=`<rect x="${x(t('21:00:58'))}" y="${y0-14}" width="${x(t('21:14:12'))-x(t('21:00:58'))}" height="28" fill="var(--hot)"/>`;
+ o+=`<rect x="${x(t('21:14:12'))}" y="${y0-14}" width="${x(b)-x(t('21:14:12'))}" height="28" fill="var(--ok)"/>`;
+ o+=`<text x="${(x(t('21:00:58'))+x(t('21:14:12')))/2}" y="${y0+5}" text-anchor="middle" style="fill:#fff;stroke:none;font-weight:600">${W<520?'1 of 2 down':'Degraded: 1 of 2 replicas, 13m 14s'}</text>`;
+ o+=`<rect x="${x(t('21:11:18'))}" y="${lanes[2][0]-9}" width="${x(t('21:13:02'))-x(t('21:11:18'))}" height="18" fill="var(--agent)"/>`;
+ const lane={change:0,signal:1,agent:2,fix:2};
+ ev.forEach((e,i)=>{const X=x(t(e[0])),Y=lanes[lane[e[1]]][0];if(e[1]==='change')return;
+  const up=i%2? -18:30;const c=e[1]==='fix'?'var(--ok)':e[1]==='signal'?'var(--hot)':'var(--ink)';
+  o+=`<circle cx="${X}" cy="${Y}" r="6" fill="var(--card)" stroke="${c}" stroke-width="2.5"/>`;
+  if(i!==7&&(W>=520||[2,5,6].includes(i)))o+=`<text x="${X}" y="${Y+up}" text-anchor="${X>W-80?'end':'middle'}">${short[i]}</text>`});
+ o+=`<text x="${x(t('21:00:58'))+4}" y="${y0-22}">Change</text>`;
+ s.innerHTML=`<svg role="img" aria-label="Incident timeline">${o}</svg>`;
+};
+const ro=new ResizeObserver(draw);ro.observe(s);
+
+const rows=[['Crash loop from drift',['rep','miss','fix']],['Out of memory',['miss','miss','pr']],['Stuck pod',['rep','fix','fix']],['Network partition',['na','na','miss']],['Two namespaces at once',['na','na','miss']]];
+const lab={fix:'Fixed',pr:'PR',rep:'Reported',miss:'Missed',na:'Not run'};
+document.getElementById('mx').innerHTML='<div class="h"></div><div class="h">Cycle 1</div><div class="h">Cycle 2</div><div class="h">Cycle 3</div>'+rows.map(r=>`<div class="h" style="color:var(--ink);font-weight:500">${r[0]}</div>`+r[1].map(o=>`<div class="c o-${o}">${lab[o]}</div>`).join('')).join('');
+
+const fx=[['Stuck pod, cycle 2',437,164,7],['Drift, this incident',233,546,15],['Stuck pod, cycle 3',483,135,5]];
+const mx=Math.max(...fx.map(f=>f[1]+f[2]+f[3]));
+const mm=v=>`${Math.floor(v/60)}m ${String(v%60).padStart(2,'0')}s`;
+document.getElementById('bars').innerHTML=fx.map(f=>{const tot=f[1]+f[2]+f[3];return `<div class="row"><span>${f[0]}</span><div class="track" style="width:${tot/mx*100}%"><span class="s1" style="width:${f[1]/tot*100}%"></span><span class="s2" style="width:${f[2]/tot*100}%"></span><span class="s3" style="width:${f[3]/tot*100}%"></span></div><span class="num">${mm(tot)}</span></div>`}).join('');
+}
+</script>

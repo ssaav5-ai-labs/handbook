@@ -1,0 +1,141 @@
+/* Site fonts and accent: an operations-console look shared with the RCA reports. */
+:root {
+  --hb-ink: #0f1720;
+  --hb-ink-2: #1b2632;
+  --hb-signal: #f08c00;
+  --hb-signal-soft: rgba(240, 140, 0, 0.14);
+  --hb-grid: rgba(255, 255, 255, 0.05);
+  --md-primary-fg-color: #0f1720;
+  --md-primary-fg-color--light: #1b2632;
+  --md-primary-fg-color--dark: #0a1016;
+  --md-accent-fg-color: #e8590c;
+}
+[data-md-color-scheme="slate"] {
+  --md-default-bg-color: #0d141b;
+  --md-accent-fg-color: #ffa94d;
+}
+
+/* Hero */
+.hb-hero {
+  position: relative;
+  margin: -0.8rem 0 2rem;
+  padding: 3.2rem 2.4rem 2.6rem;
+  border-radius: 14px;
+  color: #e9eef3;
+  background:
+    linear-gradient(var(--hb-grid) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, var(--hb-grid) 1px, transparent 1px) 0 0 / 28px 28px,
+    radial-gradient(120% 140% at 100% 0%, rgba(240, 140, 0, 0.22), transparent 55%),
+    linear-gradient(160deg, var(--hb-ink-2), var(--hb-ink));
+  box-shadow: 0 18px 40px -24px rgba(15, 23, 32, 0.7);
+  overflow: hidden;
+}
+.hb-hero::after {
+  content: "";
+  position: absolute; left: 2.4rem; bottom: 0;
+  width: 96px; height: 4px; border-radius: 4px 4px 0 0;
+  background: var(--hb-signal);
+}
+.md-typeset .hb-hero h1 {
+  color: #fff;
+  font-weight: 700;
+  font-size: 2.1rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  max-width: 24ch;
+  margin: 0.4rem 0 1rem;
+}
+.md-typeset .hb-eyebrow {
+  font-family: var(--md-code-font-family);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--hb-signal);
+  margin: 0;
+}
+.md-typeset .hb-lede {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: #c3ccd6;
+  max-width: 62ch;
+  margin-bottom: 1.6rem;
+}
+.md-typeset .hb-hero .md-button {
+  color: #e9eef3;
+  border-color: rgba(233, 238, 243, 0.35);
+  margin: 0 0.4rem 0.4rem 0;
+  font-size: 0.72rem;
+}
+.md-typeset .hb-hero .md-button--primary {
+  background: var(--hb-signal);
+  border-color: var(--hb-signal);
+  color: var(--hb-ink);
+}
+.md-typeset .hb-hero .md-button:hover { border-color: var(--hb-signal); color: #fff; }
+.md-typeset .hb-hero .md-button--primary:hover { background: #ffa94d; color: var(--hb-ink); }
+
+/* Proof-point tiles */
+.hb-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.8rem;
+  margin: 0 0 2.4rem;
+}
+.hb-stat {
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-top: 3px solid var(--hb-signal);
+  border-radius: 10px;
+  padding: 0.9rem 1rem 1rem;
+  background: var(--md-default-bg-color);
+}
+.hb-num {
+  display: block;
+  font-family: var(--md-code-font-family);
+  font-size: 1.6rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: var(--md-default-fg-color);
+}
+.hb-label {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: var(--md-default-fg-color--light);
+}
+
+/* Case-study cards */
+.md-typeset .hb-cards.grid.cards > ul > li {
+  border-radius: 10px;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+.md-typeset .hb-cards.grid.cards > ul > li:hover {
+  border-color: var(--hb-signal);
+  box-shadow: 0 10px 24px -16px rgba(240, 140, 0, 0.6);
+  transform: translateY(-2px);
+}
+
+/* Timeline */
+.md-typeset .hb-timeline ul { list-style: none; margin-left: 0; padding-left: 1.2rem; border-left: 2px solid var(--md-default-fg-color--lightest); }
+.md-typeset .hb-timeline li { position: relative; margin: 0 0 1rem; padding-left: 0.4rem; }
+.md-typeset .hb-timeline li::before {
+  content: ""; position: absolute; left: -1.62rem; top: 0.35rem;
+  width: 0.7rem; height: 0.7rem; border-radius: 50%;
+  background: var(--md-default-bg-color); border: 2px solid var(--hb-signal);
+}
+.md-typeset .hb-date {
+  display: inline-block; min-width: 7.5rem;
+  font-family: var(--md-code-font-family); font-size: 0.72rem;
+  color: var(--md-default-fg-color--light);
+}
+
+@media screen and (max-width: 44.9375em) {
+  .hb-hero { padding: 2.2rem 1.2rem 2rem; margin: 0 0 1.6rem; }
+  .md-typeset .hb-hero h1 { font-size: 1.6rem; }
+  .hb-hero::after { left: 1.2rem; }
+  .md-typeset .hb-date { display: block; }
+}
+
+@media screen and (min-width: 45em) {
+  .md-typeset .hb-cards.grid.cards > ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
