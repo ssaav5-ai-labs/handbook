@@ -36,6 +36,9 @@ RULES = {
         "Bash(timeout * kubectl get *)",
         "Bash(wc *)", "Bash(head *)", "Bash(tail *)",
         "Read(//tmp/agent/**)", "Edit(//tmp/agent/**)", "Write(//tmp/agent/**)",
+        # Cross-model review (ADR-0046, playbook 17): the script posts one advisory
+        # PR comment; it refuses private repos. Only this exact path is allowed.
+        "Bash(~/work/handbook/scripts/review/review-pr *)",
     ],
     # Anything that leaves the devbox, deletes, or can run arbitrary commands.
     "ask": [

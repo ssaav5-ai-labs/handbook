@@ -35,5 +35,6 @@ Each playbook is a few manual steps plus one prompt. See [how the agent runs the
 | 14  | Governed autonomy: change guardrails, standard changes, change risk, version watcher (wave 3) | homelab-agents, homelab-gitops | 13 | planned |
 | 15  | Security and risk: scans, access reviews, admission policy, risk register (wave 4) | homelab-agents, homelab-gitops | 14 | planned |
 | 16  | Continuous optimisation: unit economics, DMAIC crew, maturity review (wave 5) | homelab-agents, homelab-gitops | 15 | planned |
+| 17  | [Cross-model design review: the `review` alias and the devbox `review-pr` script](https://github.com/ssaav5-ai-labs/handbook/blob/main/playbooks/17-cross-model-review/PLAYBOOK.md) | handbook, homelab-gitops | 02c, 05 | planned |
 
 06's skills live in `homelab-agents`; `homelab-gitops` deploys both 06 and 07. 07's code lives in `homelab-agents` (not `ai-factory`).

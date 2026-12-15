@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# Cross-model design review (ADR-0046). Sends a PR's diff and context to the
+# gateway alias `review` and posts the answer as a PR comment.
+#
+# Usage: review-pr <owner/repo> <pr-number> [--dry-run] [--force]
+#   --dry-run  write the review to /tmp/agent/ only, post nothing
+#   --force    post even if this head commit was already reviewed
+#
+# Runs on the devbox as the `agent` user. Needs LLM_GATEWAY_URL and
+# REVIEW_GATEWAY_KEY (in ~/.agent-env), gh signed in with the agent token, jq, curl.
+# Public repos only: it refuses a private repository.
+set -euo pipefail
+
+repo=${1:?usage: review-pr <owner/repo> <pr> [--dry-run] [--force]}
+pr=${2:?usage: review-pr <owner/repo> <pr> [--dry-run] [--force]}
+shift 2
+dry=0 force=0
+for a in "$@"; do
+  case $a in --dry-run) dry=1 ;; --force) force=1 ;; *) echo "unknown flag $a" >&2; exit 2 ;; esac
+done
+
+here=$(cd "$(dirname "$0")" && pwd)
+if [ -f "$HOME/.agent-env" ]; then set -a; . "$HOME/.agent-env"; set +a; fi
+: "${LLM_GATEWAY_URL:?LLM_GATEWAY_URL not set}"
+: "${REVIEW_GATEWAY_KEY:?REVIEW_GATEWAY_KEY not set (playbook 17, step 2)}"
+
+out=/tmp/agent/review; mkdir -p "$out"
+tag="${repo//\//-}-$pr"
+
+# Public repositories only: never send private content to a model provider.
+[ "$(gh api "repos/$repo" --jq .private)" = "false" ] || { echo "refusing: $repo is private" >&2; exit 3; }
+
+gh api "repos/$repo/pulls/$pr" > "$out/$tag.pr.json"
+sha=$(jq -r .head.sha "$out/$tag.pr.json")
+marker="<!-- cross-model-review sha=$sha -->"
+
+if [ "$force" = 0 ] && [ "$dry" = 0 ] &&
+   gh api "repos/$repo/issues/$pr/comments?per_page=100" --jq '.[].body' | grep -qF "$marker"; then
+  echo "already reviewed at $sha (use --force to post again)"; exit 0
+fi
+
+# Diff, capped so one review stays within budget.
+# (head closes the pipe early on big diffs; pipefail would treat that as an error)
+{ gh api "repos/$repo/pulls/$pr" -H "Accept: application/vnd.github.diff" | head -c 200000 > "$out/$tag.diff"; } || true
+[ -s "$out/$tag.diff" ] || { echo "could not read the diff of $repo#$pr" >&2; exit 4; }
+
+raw() { gh api "repos/$repo/contents/$1?ref=$sha" -H "Accept: application/vnd.github.raw" 2>/dev/null || true; }
+
+# Context: AGENTS.md plus the docs that changed Markdown files list in `related:`.
+ctx="$out/$tag.context.md"; : > "$ctx"
+{ echo "### AGENTS.md"; raw AGENTS.md; } >> "$ctx"
+gh api "repos/$repo/pulls/$pr/files?per_page=100" --jq '.[] | select(.status != "removed") | .filename' |
+  grep '\.md$' | while read -r f; do
+    dir=$(dirname "$f")
+    raw "$f" | sed -n '/^related:/{s/^related: *\[//;s/\].*//;p;q}' | tr ',' '\n' |
+      sed 's/^ *//;s/ *$//' | grep '\.md$' | while read -r rel; do
+        realpath -m --relative-to=. "$dir/$rel"
+      done
+  done | sort -u | head -15 | while read -r p; do
+    { echo; echo "### $p"; raw "$p" | head -c 15000 || true; } >> "$ctx"
+  done || true
+head -c 120000 "$ctx" > "$ctx.capped" || true
+
+jq -n \
+  --rawfile rubric "$here/rubric.md" \
+  --rawfile diff "$out/$tag.diff" \
+  --rawfile ctx "$ctx.capped" \
+  --arg title "$(jq -r .title "$out/$tag.pr.json")" \
+  --arg body "$(jq -r '.body // ""' "$out/$tag.pr.json")" \
+  --arg repo "$repo" --arg pr "$pr" \
+  '{model: "review", max_tokens: 6000,
+    messages: [
+      {role: "system", content: $rubric},
+      {role: "user", content: ("Repository: " + $repo + "\nPR #" + $pr + ": " + $title +
+        "\n\n## PR description\n" + $body + "\n\n## Diff\n```diff\n" + $diff + "\n```\n\n## Context documents\n" + $ctx)}]}' \
+  > "$out/$tag.request.json"
+
+curl -sS --fail-with-body -D "$out/$tag.headers" \
+  -H "Authorization: Bearer $REVIEW_GATEWAY_KEY" -H "Content-Type: application/json" \
+  --data-binary @"$out/$tag.request.json" "$LLM_GATEWAY_URL/v1/chat/completions" > "$out/$tag.response.json"
+
+model=$(jq -r .model "$out/$tag.response.json")
+tokens=$(jq -r '"\(.usage.prompt_tokens) in / \(.usage.completion_tokens) out"' "$out/$tag.response.json")
+cost=$(grep -i '^x-litellm-response-cost:' "$out/$tag.headers" | awk '{printf "%.3f USD", $2}' || true)
+
+{
+  echo "$marker"
+  echo "### Cross-model review (automated, not written by Shawn)"
+  echo
+  echo "_Gateway alias \`review\` → \`$model\` · commit \`${sha:0:7}\` · $tokens${cost:+ · $cost} · [ADR-0046](https://github.com/ssaav5-ai-labs/handbook/blob/main/docs/decisions/0046-cross-model-review-of-design-changes.md)_"
+  echo
+  jq -r '.choices[0].message.content' "$out/$tag.response.json"
+  echo
+  echo "---"
+  echo "_The author replies with a disposition table (accepted / adjusted / rejected, with reasons). The reviewer is advisory: Shawn makes the final call._"
+} > "$out/$tag.review.md"
+
+if [ "$dry" = 1 ]; then echo "dry run: $out/$tag.review.md"; exit 0; fi
+gh pr comment "$pr" --repo "$repo" --body-file "$out/$tag.review.md"
+echo "posted review of $repo#$pr at ${sha:0:7}"

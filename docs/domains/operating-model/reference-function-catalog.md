@@ -59,6 +59,7 @@ Sources: ITIL Version 5 practice names; SRE = Google SRE practices; DORA = the f
 | EP-04 | Developer and agent environments (devbox, dev containers, harness configs) | Platform Engineering golden paths; CNCF Adoption | 3 | 3 | ✅ devbox (ADR-0033), Remote Control, OpenCode delegate config | Time from thread to first PR; permission denials per run |
 | EP-05 | Engineering and agent metrics (DORA, agent effectiveness, intervention) | DORA five metrics; ITIL Measurement and Reporting | 0 | 3 | 🔨 deterministic `ops_metrics` job from a metrics catalogue: GitHub API, Argo history, Grafana alert history, gateway and Langfuse | DORA five, labelled human/agent/bot; agent task success, retry and intervention rate; approval latency; agent-made change failure rate |
 | EP-06 | Knowledge management (handbook, playbooks, run reviews) | ITIL Knowledge Management | 3 | 4 | ✅ handbook, playbooks, run reviews; 🔨 stale-page check (pages contradicting live config) | Pages older than 90 days in active domains; broken links |
+| EP-07 | Design review: independent cross-model review of design PRs, with the author's disposition | ITIL Service Design, Architecture Management; architecture review boards | 2 | 3 | ✅ manual reviews pasted from ChatGPT; 🔨 `review-pr` on the devbox through the gateway alias `review` ([ADR-0046](../../decisions/0046-cross-model-review-of-design-changes.md), playbook 17) | Design PRs reviewed; findings accepted / adjusted / rejected; cost per review |
 
 ## Security Operations
 
