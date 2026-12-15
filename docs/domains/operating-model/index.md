@@ -15,7 +15,7 @@ blog: candidate
 
 # Operating model
 
-The lab is run like a small platform organisation whose staff are agents. Each **function** (incident management, change enablement, cost visibility…) is a standard practice borrowed from ITIL, SRE, DORA, NIST CSF or FinOps, owned by one **agent team**, built to one **function card**, scored on one **maturity scale** and improved with **DMAIC**. Decided in [ADR-0045](../../decisions/0045-run-the-lab-as-agent-teams-by-function.md) (proposed).
+The lab is run like a small platform organisation whose staff are agents. Each **function** (incident management, change enablement, cost visibility…) is a standard practice borrowed from ITIL, SRE, DORA, NIST CSF or FinOps, owned by one **agent team**, built to one **function card**, scored on one **maturity scale** and improved with **DMAIC**. Decided in [ADR-0045](../../decisions/0045-run-the-lab-as-agent-teams-by-function.md) (accepted).
 
 - [Function catalogue](reference-function-catalog.md): every function, its owner, level today, target and KPIs.
 - [Roadmap](roadmap.md): the waves that take the catalogue from today's levels to the targets.
