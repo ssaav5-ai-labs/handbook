@@ -9,7 +9,7 @@ created: 2026-12-15
 updated: 2026-12-15
 visibility: public
 reuse: portable
-related: [../../decisions/0045-run-the-lab-as-agent-teams-by-function.md, reference-function-catalog.md, roadmap.md, ../../patterns/dmaic-for-agent-functions.md, ../ai-stack/index.md, ../../decisions/0038-claude-coordinates-changes-gitops-only-write-path.md]
+related: [design-change-incident-problem.md, ../../decisions/0045-run-the-lab-as-agent-teams-by-function.md, reference-function-catalog.md, roadmap.md, ../../patterns/dmaic-for-agent-functions.md, ../ai-stack/index.md, ../../decisions/0038-claude-coordinates-changes-gitops-only-write-path.md]
 blog: candidate
 ---
 
@@ -19,6 +19,7 @@ The lab is run like a small platform organisation whose staff are agents. Each *
 
 - [Function catalogue](reference-function-catalog.md): every function, its owner, level today, target and KPIs.
 - [Roadmap](roadmap.md): the waves that take the catalogue from today's levels to the targets.
+- [Change, incident and problem management](design-change-incident-problem.md): the three core ITSM processes, their lifecycles, records and agents.
 - [DMAIC for agent functions](../../patterns/dmaic-for-agent-functions.md): how a bad KPI becomes a measured improvement.
 
 ## Teams

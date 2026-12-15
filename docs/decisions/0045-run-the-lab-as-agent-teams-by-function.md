@@ -9,7 +9,7 @@ created: 2026-12-15
 updated: 2026-12-15
 visibility: public
 reuse: portable
-related: [../domains/operating-model/index.md, ../domains/operating-model/reference-function-catalog.md, ../domains/operating-model/roadmap.md, ../patterns/dmaic-for-agent-functions.md, 0027-crewai-crews-as-mcp-tools.md, 0029-agent-writes-only-through-an-approval-gated-mcp-server.md, 0035-catalog-metadata-from-one-taxonomy-in-git.md, 0038-claude-coordinates-changes-gitops-only-write-path.md, 0040-guarded-auto-remediation-with-circuit-breaker.md, 0041-chaos-game-days-score-and-improve-agents.md, 0044-skills-learn-through-gated-prs-with-slack-hitl.md]
+related: [../domains/operating-model/index.md, ../domains/operating-model/design-change-incident-problem.md, ../domains/operating-model/reference-function-catalog.md, ../domains/operating-model/roadmap.md, ../patterns/dmaic-for-agent-functions.md, 0027-crewai-crews-as-mcp-tools.md, 0029-agent-writes-only-through-an-approval-gated-mcp-server.md, 0035-catalog-metadata-from-one-taxonomy-in-git.md, 0038-claude-coordinates-changes-gitops-only-write-path.md, 0040-guarded-auto-remediation-with-circuit-breaker.md, 0041-chaos-game-days-score-and-improve-agents.md, 0044-skills-learn-through-gated-prs-with-slack-hitl.md]
 supersedes: []
 superseded_by: []
 blog: candidate
@@ -46,6 +46,7 @@ Option 3.
 - **How Hermes and CrewAI split the work.** Hermes is the **service desk**: the single front door for events (alerts), requests (Slack asks) and approvals, and the place reports are posted. Crews are the **specialist teams**: each team's work is a set of tools on the crews MCP server (ADR-0027), grouped by team. All crew tools stay in one image and one pod until a team's tools need different credentials or more memory than the pod allows. Writes still go only through PRs (ADR-0038), `lab-actions` (ADR-0029) or `lab-remediate` (ADR-0040).
 - **Maturity scale 0-5.** 0 absent, 1 manual, 2 documented and repeatable, 3 agent-assisted and measured, 4 agent-operated within guardrails, 5 self-improving under statistical control. A function's level can't exceed its layer's autonomy ceiling in ADR-0038, and the "always human" list there is unchanged. Levels are reassessed every quarter with evidence (links to runs, PRs, charts).
 - **Continuous improvement with DMAIC.** Each function's KPIs are measured weekly by deterministic code, not by an LLM. A KPI that breaks a control rule or misses its target opens an improvement project that goes through Define, Measure, Analyze, Improve and Control. Improvements land as PRs under ADR-0044's gates, and Control means the KPI's rule is in Git and watched. See the [DMAIC pattern](../patterns/dmaic-for-agent-functions.md).
+- **Change, incident and problem management** run as one loop (incident → problem → change → back to incident when a change fails), designed in [change, incident and problem management](../domains/operating-model/design-change-incident-problem.md).
 - **Roadmap.** Built in waves, each with a measurable exit gate: [roadmap](../domains/operating-model/roadmap.md). Measurement comes first, because no later wave can show improvement without a baseline.
 
 ## Consequences
