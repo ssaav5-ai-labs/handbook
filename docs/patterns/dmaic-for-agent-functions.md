@@ -30,7 +30,7 @@ Run every improvement as a small DMAIC project, with agents doing the analysis a
 Triggers that open a project: a point outside the control limits, a run of points on one side of the centre line, a KPI missing its target for several weeks, or a game-day score that drops.
 
 ## Where I used it (links)
-- Planned as the lab's continual-improvement function (CI-02): [ADR-0045](../decisions/0045-run-the-lab-as-agent-teams-by-function.md), [roadmap wave 5](../domains/operating-model/roadmap.md#wave-5-finops-and-continual-improvement-playbook-16).
+- Planned as the lab's continual-improvement function (CI-02): [ADR-0045](../decisions/0045-run-the-lab-as-agent-teams-by-function.md), [roadmap wave 5](../domains/operating-model/roadmap.md#wave-5-continuous-optimisation-playbook-16).
 - The game-day learning loop is already DMAIC for one KPI (the score): [ADR-0041](../decisions/0041-chaos-game-days-score-and-improve-agents.md), [ADR-0044](../decisions/0044-skills-learn-through-gated-prs-with-slack-hitl.md).
 
 ## How it scales to a team / org

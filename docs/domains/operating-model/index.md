@@ -20,6 +20,7 @@ The lab is run like a small platform organisation whose staff are agents. Each *
 - [Function catalogue](reference-function-catalog.md): every function, its owner, level today, target and KPIs.
 - [Roadmap](roadmap.md): the waves that take the catalogue from today's levels to the targets.
 - [Change, incident and problem management](design-change-incident-problem.md): the three core ITSM processes, their lifecycles, records and agents.
+- [Agent lifecycle management](reference-agent-lifecycle.md): how every agent, crew and tool is designed, tested, approved, deployed, operated, evaluated, improved and retired.
 - [DMAIC for agent functions](../../patterns/dmaic-for-agent-functions.md): how a bad KPI becomes a measured improvement.
 
 ## Teams
@@ -72,7 +73,9 @@ flowchart LR
 
 - **Hermes is the service desk.** It is the one front door for events, requests and approvals, and posts every report. It doesn't own any function's logic.
 - **Crews are the specialists.** Each team's work is a set of tools on the crews MCP server ([ADR-0027](../../decisions/0027-crewai-crews-as-mcp-tools.md)). One image and one pod hold every team's tools until a team needs its own credentials or memory budget.
-- **Numbers come from code, words from models.** KPIs, costs and scan results are computed by deterministic jobs; an LLM only writes the verdict and the narrative, as the capacity report already does.
+- **Code calculates the facts, the model interprets them, the agent recommends, policy decides what is permitted, and I keep authority over consequential decisions.** KPIs, costs and scan results come from deterministic jobs and a metrics catalogue; an LLM only writes the verdict and the narrative, as the capacity report already does.
+- **Every agent is a managed service** with an owner, card, permissions, KPIs, cost, evals and a retirement path ([agent lifecycle](reference-agent-lifecycle.md)).
+- **Three consumers:** human developers, platform engineers and agents. Each capability names the interface each one uses (Git, MCP tool, Slack, later Backstage).
 - **Writes keep their existing paths.** PRs ([ADR-0038](../../decisions/0038-claude-coordinates-changes-gitops-only-write-path.md)), `lab-actions` with approval ([ADR-0029](../../decisions/0029-agent-writes-only-through-an-approval-gated-mcp-server.md)), or `lab-remediate` behind the breaker ([ADR-0040](../../decisions/0040-guarded-auto-remediation-with-circuit-breaker.md)). A new function never gets a new write path without its own ADR.
 
 ## Function card
