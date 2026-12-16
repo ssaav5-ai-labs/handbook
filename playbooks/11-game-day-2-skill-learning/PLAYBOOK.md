@@ -6,13 +6,14 @@ domain: ai-stack
 tags: [chaos-engineering, game-day, evals, hermes, skills, hitl, slack]
 status: draft
 created: 2026-12-11
-updated: 2026-12-15
+updated: 2026-12-16
 visibility: public
 reuse: portable
 repo: homelab-agents
 depends_on: [../10-chaos-remediation-loop]
 related:
   - ../../docs/decisions/0044-skills-learn-through-gated-prs-with-slack-hitl.md
+  - ../../docs/decisions/0047-iterate-on-agent-skills-in-three-loops.md
   - ../../docs/decisions/0041-chaos-game-days-score-and-improve-agents.md
   - ../../docs/decisions/0040-guarded-auto-remediation-with-circuit-breaker.md
   - ../../docs/domains/ai-stack/report-chaos-game-day-1.md
@@ -88,6 +89,18 @@ With `game_day` set, the runner (homelab-agents #85) fingerprints the harness be
 ### 8. Learning cycles
 **Actions:** repeat steps 6–7 for two or three cycles, each with the eval gate suspended and the breaker reset first. The freeze check runs before each one. A change to fingerprinted harness code mid-game-day needs a new `game_day` id and a new baseline cycle (gd2 → gd2b on 2026-12-14). Skill changes and the eval-gate CronJob don't need one.
 **Verify:** per-fault scores recorded against each skill commit.
+
+### 8b. Switch to three loops (gd2b → gd2c)
+**Why:** gd2b showed a lesson cost about 5 hours and several human steps, same-skill noise of about 30 points per cycle, and cross-talk between alerts (#108 helped one alert and cost three slots). [ADR-0047](../../docs/decisions/0047-iterate-on-agent-skills-in-three-loops.md).
+**Actions:**
+1. Revert #108 (homelab-agents #119).
+2. Build: an `eval` gateway key 🧑; per-alert runbooks under `hermes-skills/alert-triage/runbooks/` and the alert-triage rule to read them; bench mode and the stricter eval gate in `skill_eval`; runner trial mode (B1 refused); `runbook_url` on the chaos-lab alert rules.
+3. Set `game_day: gd2c` (the alert rules change the harness fingerprint) and run a new baseline cycle.
+4. For each lesson: tune it on the bench (8+ samples, parallel), open the runbook PR, let the gate pass it, merge, then run 3 live trials of that fault. Revert if the trials lose to the previous runbook's.
+5. Run a full cycle only to confirm a batch of trial-proven runbooks.
+
+**Verify:** bench runs post nothing and use only the `eval` key; trial records land under `trials/` and stay out of game-day totals; no trial opens the breaker; `chaos` key spend per confirmed lesson is lower than in gd2b.
+**Record:** journal entry with per-lesson bench, trial and cycle scores.
 
 ### 9. Held-out cycle
 **Actions:** run the held-out faults alongside the repeated ones.
