@@ -168,6 +168,10 @@ Functions: PE-04, PE-02, PE-01, AGT-01.
 | Risk | Scope creep from new agents: no new agent without a function card and lifecycle entry |
 | Deferred | ITSM tool, an on-call rota, a second human, enforce-mode admission policy for everything, self-hosted metrics store, the AI Product and AI Biz factory split |
 
+## Deciding what comes next
+
+The wave order above is the default. The [operating reviews](runbook-operating-reviews.md) check progress monthly and reassess maturity quarterly, and can reorder waves or swap functions between them with the priority rules on that page.
+
 ## When a gate fails
 
 A gate is allowed to fail, and that is useful evidence. When it does:

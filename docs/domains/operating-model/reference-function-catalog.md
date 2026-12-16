@@ -6,7 +6,7 @@ domain: operating-model
 tags: [operating-model, itil, sre, dora, finops, secops, maturity, kpi]
 status: active
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-16
 visibility: public
 reuse: portable
 related: [index.md, roadmap.md, ../../decisions/0045-run-the-lab-as-agent-teams-by-function.md, ../ai-stack/reference-sre-crews.md, ../ai-stack/reference-hermes.md]
@@ -84,7 +84,7 @@ Sources: ITIL Version 5 practice names; SRE = Google SRE practices; DORA = the f
 
 | ID | Function | Sources | Level | Target | Agent | KPIs |
 |---|---|---|---|---|---|---|
-| CI-01 | Measurement and reporting (metrics catalogue, weekly scorecard, monthly ops review, quarterly maturity review) | ITIL Measurement and Reporting; CNCF Measurement | 1 | 4 | ✅ weekly capacity report; 🔨 metrics catalogue (definitions, units, windows, missing data, provenance) and `ops_scorecard` posted by Hermes every Monday | Scorecard published on time; KPIs defined and baselined |
+| CI-01 | Measurement and reporting (metrics catalogue, weekly scorecard, monthly ops review, quarterly maturity review; see [operating reviews](runbook-operating-reviews.md)) | ITIL Measurement and Reporting; CNCF Measurement | 1 | 4 | ✅ weekly capacity report; 🔨 metrics catalogue (definitions, units, windows, missing data, provenance) and `ops_scorecard` posted by Hermes every Monday | Scorecard published on time; KPIs defined and baselined |
 | CI-02 | Continual improvement (DMAIC projects, run reviews, toil reduction) | ITIL Continual Improvement; Lean Six Sigma DMAIC; SRE toil | 2 | 4 | ✅ run reviews, game-day learning loop (ADR-0044); 🔨 `improvement` crew: control-chart signals → DMAIC project → PRs | Projects opened and closed; KPI shift after Control; toil hours |
 | CI-03 | Risk management (risk register: single points of failure, expiring things, untested paths) | ITIL Risk Management; CSF Govern | 1 | 2 | 🔨 risk register page fed by SEC-02, SRE-06 and open questions | Open high risks; risks without an owner |
 
