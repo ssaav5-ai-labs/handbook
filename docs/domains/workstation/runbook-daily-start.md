@@ -8,7 +8,7 @@ status: active
 visibility: public
 reuse: lab-specific
 created: 2026-10-23
-updated: 2026-12-03
+updated: 2026-12-16
 related: [index.md, ../../../playbooks/00-workstation-knowledge/PLAYBOOK.md, ../../../playbooks/02c-devbox/PLAYBOOK.md, ../../decisions/0033-dev-containers-on-a-devbox-vm.md, ../ai-stack/runbook-gateway-fallback.md]
 ---
 
@@ -33,6 +33,17 @@ opencode               # new session
 Closing the window, a dropped Wi-Fi or a sleeping laptop doesn't stop anything: run `hbx <repo>` again and you're back in the same tmux session, with OpenCode where you left it.
 
 Mouse mode is on in tmux, so the mouse wheel scrolls tmux's history (press `q` or start typing to return to the prompt). Hold **Shift** while dragging for a normal Windows Terminal selection, and copy it as usual; a drag without Shift is a tmux selection, which copies only into tmux's buffer and jumps back to the prompt. `tmux set -g mouse off` turns mouse mode off for the session. In a container created before this setting, run the `printf ... > ~/.tmux.conf` line from `.devcontainer/devbox/devcontainer.json` once, then `tmux set -gu terminal-overrides`, `tmux source ~/.tmux.conf`, detach (`Ctrl+b d`) and run `hbx <repo>` again.
+
+## Which terminal
+
+| You need | Get in from laptop PowerShell | Prompt you should see |
+|---|---|---|
+| `homelab-gitops` (laptop container, fallback) | `hbl homelab-gitops` | `vscode ➜ /workspaces/homelab-gitops` |
+| devbox VM as `debian` | `ssh devbox` | `debian@devbox` |
+| devbox VM as `agent` | `ssh devbox`, then `sudo -iu agent` on its own; wait for the prompt | `agent@devbox` |
+| `homelab-gitops-box` (container on the devbox) | `hbx homelab-gitops` | `vscode ➜ /workspaces/homelab-gitops-box` |
+
+Same pattern for the other repos. Check with `hostname; whoami` when unsure: the devbox VM says `devbox`, a container says a hex ID. What lives where: [the four shells](howto-devbox-agent-user.md#where-you-are-four-shells).
 
 ## The shortcuts
 

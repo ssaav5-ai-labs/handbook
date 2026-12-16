@@ -30,12 +30,15 @@ ADR-0038 phase 2. A Claude thread starts a Claude Code session on the devbox thr
 
 "Devbox" means the VM itself. The dev containers that run on it are a different place, with their own home folders.
 
-| Name | What it is | Prompt | `hostname` |
-|---|---|---|---|
-| Laptop | Windows, PowerShell | `PS C:\Users\<you>>` | laptop name |
-| `<repo>` | Dev container on the laptop (fallback, `hbl`) | `vscode ➜ /workspaces/<repo>` | container ID |
-| **devbox** | The Debian VM; users `debian` (human) and `agent` (Claude Code, `~/.agent-env`, `~/work`) | `debian@devbox` / `agent@devbox` | `devbox` |
-| `<repo>-box` | Dev container *inside* the devbox (`hbx <repo>`), as `debian` | `vscode ➜ /workspaces/<repo>-box` | container ID |
+| Name | What it is | How to get in (from laptop PowerShell) | Prompt | `hostname` |
+|---|---|---|---|---|
+| Laptop | Windows, PowerShell | Open Windows Terminal | `PS C:\Users\<you>>` | laptop name |
+| `<repo>` | Dev container on the laptop (fallback) | `hbl homelab-gitops` | `vscode ➜ /workspaces/<repo>` | container ID |
+| **devbox** as `debian` | The Debian VM itself (human user) | `ssh devbox` | `debian@devbox` | `devbox` |
+| **devbox** as `agent` | Same VM, the agent's user (`~/.agent-env`, `~/work`, Claude Code) | `ssh devbox`, then type `sudo -iu agent` on its own and wait for the prompt | `agent@devbox` | `devbox` |
+| `<repo>-box` | Dev container *inside* the devbox, as `vscode` | `hbx homelab-gitops` (`hb` = `hbx handbook`) | `vscode ➜ /workspaces/<repo>-box` | container ID |
+
+`hbl` and `hbx` are PowerShell functions from [Start and stop the local dev environment](runbook-daily-start.md#the-shortcuts). To leave any of them, type `exit` (in a `<repo>-box`, `Ctrl+b d` detaches from tmux and keeps it running). Not sure where you are? Run `hostname; whoami`.
 
 Anything for the agent user (its env file, permissions script, Claude Code) happens at `agent@devbox`: from PowerShell `ssh devbox`, then `sudo -iu agent`, and wait for that prompt before pasting (text pasted earlier is swallowed). Gateway admin calls that need the master key happen in a `<repo>-box` container, where `LLM_GATEWAY_KEY` is the master key.
 
