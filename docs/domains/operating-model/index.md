@@ -6,7 +6,7 @@ domain: operating-model
 tags: [operating-model, itil, sre, dora, finops, secops, six-sigma, hermes, crewai]
 status: draft
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-16
 visibility: public
 reuse: portable
 related: [design-change-incident-problem.md, ../../decisions/0045-run-the-lab-as-agent-teams-by-function.md, reference-function-catalog.md, roadmap.md, ../../patterns/dmaic-for-agent-functions.md, ../ai-stack/index.md, ../../decisions/0038-claude-coordinates-changes-gitops-only-write-path.md]
@@ -111,7 +111,7 @@ One scale for every function, so a CNCF, ITIL or FinOps reader can each find the
 Rules:
 - A function can't rise above its layer's autonomy ceiling in ADR-0038, and nothing on that ADR's "always human" list moves.
 - A level counts only with evidence: a run, a PR, a chart or a game-day score, linked from the catalogue.
-- Levels are reassessed every quarter in the maturity review (CI-01). Going down is allowed and recorded.
+- Levels are reassessed every quarter in the maturity review (CI-01). Going down is allowed and recorded. How the weekly, monthly and quarterly reviews run and how the next step is chosen: [operating reviews](runbook-operating-reviews.md).
 
 ## Agent design patterns in use
 
