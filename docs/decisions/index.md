@@ -57,3 +57,4 @@ updated: 2026-12-15
 | [0044](0044-skills-learn-through-gated-prs-with-slack-hitl.md) | Agent skills learn through gated PRs; humans approve only security-boundary changes, from Slack | ai-stack | accepted |
 | [0045](0045-run-the-lab-as-agent-teams-by-function.md) | Run the lab as agent teams that own standard functions (ITIL, SRE, DORA, NIST CSF, FinOps), scored 0-5 and improved with DMAIC | operating-model | accepted |
 | [0046](0046-cross-model-review-of-design-changes.md) | Design PRs get an advisory review from a different model family (gateway alias `review`) before Shawn decides | operating-model | proposed |
+| [0047](0047-iterate-on-agent-skills-in-three-loops.md) | Iterate on agent skills in three loops (offline bench, single-fault live trials, confirming game day), with per-alert runbooks | ai-stack | proposed |
