@@ -4,9 +4,9 @@ title: Operating model roadmap
 description: Six overlapping waves that take the lab from an automated environment to a governed, AI-native engineering platform - strategic outcomes, waves with build and observation windows, exit gates, risks and what happens when a gate fails.
 domain: operating-model
 tags: [operating-model, roadmap, sre, dora, finops, secops, dmaic, hermes, crewai]
-status: draft
+status: active
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-16
 visibility: public
 reuse: lab-specific
 related: [index.md, reference-agent-lifecycle.md, design-change-incident-problem.md, reference-function-catalog.md, ../../decisions/0045-run-the-lab-as-agent-teams-by-function.md, ../../patterns/dmaic-for-agent-functions.md]
