@@ -79,7 +79,9 @@ curl -sS --fail-with-body -D "$out/$tag.headers" \
   -H "Authorization: Bearer $REVIEW_GATEWAY_KEY" -H "Content-Type: application/json" \
   --data-binary @"$out/$tag.request.json" "$LLM_GATEWAY_URL/v1/chat/completions" > "$out/$tag.response.json"
 
-model=$(jq -r .model "$out/$tag.response.json")
+# The response body echoes the alias; the gateway names the real model in a header.
+model=$(grep -i '^x-litellm-model-name:' "$out/$tag.headers" | awk '{print $2}' | tr -d '\r' || true)
+[ -n "$model" ] || model=$(jq -r .model "$out/$tag.response.json")
 tokens=$(jq -r '"\(.usage.prompt_tokens) in / \(.usage.completion_tokens) out"' "$out/$tag.response.json")
 cost=$(grep -i '^x-litellm-response-cost:' "$out/$tag.headers" | awk '{printf "%.3f USD", $2}' || true)
 

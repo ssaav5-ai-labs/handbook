@@ -34,7 +34,7 @@ Claude ──► disposition table + fixes ──► Shawn decides
 ## Before you start 🧑
 - [ ] Merge the gateway alias PR in `homelab-gitops` ([#204](https://github.com/ssaav5-ai-labs/homelab-gitops/pull/204), adds `review`; it sends lab content to a new upstream provider, so it's your call) and check that Argo CD synced `llm-gateway`.
 - [ ] Devbox agent user and Remote Control working (playbook 02c, [howto-devbox-agent-user](../../docs/domains/workstation/howto-devbox-agent-user.md)).
-- [ ] OpenRouter credit available (a review costs roughly 0.3-0.6 USD at the time of writing).
+- [ ] OpenRouter credit available (a review costs roughly 0.1-0.6 USD at the time of writing, depending on prompt caching).
 
 ## Kick it off
 From a Claude thread with the devbox connected:
