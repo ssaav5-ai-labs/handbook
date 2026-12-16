@@ -6,7 +6,7 @@ domain: workstation
 tags: [devbox, claude-code, opencode, remote-control, rbac, autonomy]
 status: draft
 created: 2026-11-25
-updated: 2026-12-14
+updated: 2026-12-16
 visibility: public
 reuse: portable
 related: [../../decisions/0038-claude-coordinates-changes-gitops-only-write-path.md, ../../decisions/0033-dev-containers-on-a-devbox-vm.md, ../../decisions/0029-agent-writes-only-through-an-approval-gated-mcp-server.md, index.md]
@@ -25,6 +25,19 @@ ADR-0038 phase 2. A Claude thread starts a Claude Code session on the devbox thr
 | Gateway | OpenCode's key | own virtual key `agent-devbox` with a budget (ADR-0025) |
 | `docker` group, `sudo` | yes | no |
 | Can change the cluster | `kubectl` + PRs | only by PR to `homelab-gitops`, applied by Argo CD |
+
+## Where you are: four shells
+
+"Devbox" means the VM itself. The dev containers that run on it are a different place, with their own home folders.
+
+| Name | What it is | Prompt | `hostname` |
+|---|---|---|---|
+| Laptop | Windows, PowerShell | `PS C:\Users\<you>>` | laptop name |
+| `<repo>` | Dev container on the laptop (fallback, `hbl`) | `vscode ➜ /workspaces/<repo>` | container ID |
+| **devbox** | The Debian VM; users `debian` (human) and `agent` (Claude Code, `~/.agent-env`, `~/work`) | `debian@devbox` / `agent@devbox` | `devbox` |
+| `<repo>-box` | Dev container *inside* the devbox (`hbx <repo>`), as `debian` | `vscode ➜ /workspaces/<repo>-box` | container ID |
+
+Anything for the agent user (its env file, permissions script, Claude Code) happens at `agent@devbox`: from PowerShell `ssh devbox`, then `sudo -iu agent`, and wait for that prompt before pasting (text pasted earlier is swallowed). Gateway admin calls that need the master key happen in a `<repo>-box` container, where `LLM_GATEWAY_KEY` is the master key.
 
 ## Prerequisites
 - Playbook 02c is done; `ssh devbox hostname` (the alias from 02c, key `~/.ssh/homelab`) prints `devbox`. A bare `ssh debian@<devbox-ip>` skips that key and is refused.
