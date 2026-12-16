@@ -8,7 +8,7 @@ visibility: public
 reuse: lab-specific
 created: 2026-10-20
 updated: 2026-11-04
-related: [../../decisions/0019-gitops-with-argo-cd-app-of-apps.md, ../../decisions/0020-secrets-in-git-with-sops-age-ksops.md, ../../decisions/0021-grafana-cloud-for-monitoring.md, ../../decisions/0026-grafana-managed-alert-rules-synced-from-git-by-ci.md, reference-argocd.md, reference-monitoring.md, runbook-alerts.md, howto-secrets-sops.md, runbook-rebuild-argocd.md]
+related: [../../decisions/0019-gitops-with-argo-cd-app-of-apps.md, ../../decisions/0020-secrets-in-git-with-sops-age-ksops.md, ../../decisions/0021-grafana-cloud-for-monitoring.md, ../../decisions/0026-grafana-managed-alert-rules-synced-from-git-by-ci.md, reference-argocd.md, reference-monitoring.md, reference-observability-inventory.md, runbook-alerts.md, howto-secrets-sops.md, runbook-rebuild-argocd.md]
 ---
 
 # Platform
@@ -40,6 +40,7 @@ Argo CD runs slim: 129 MiB steady-state (controller ~36 MiB, repo-server ~25 MiB
 
 - [Argo CD reference](reference-argocd.md) — versions, what's on/off, memory, upgrade procedure
 - [Monitoring reference](reference-monitoring.md) — versions, endpoints, series budget, rules and alerts
+- [Observability inventory](reference-observability-inventory.md) — every service's dashboards, alerts, SLOs, metrics and logs: what exists, gaps, targets (SRE-08)
 - [Respond to a monitoring alert](runbook-alerts.md) — what each lab alert means and the first checks
 - [How to manage secrets with SOPS, age and KSOPS](howto-secrets-sops.md)
 - [Rebuild Argo CD on an empty cluster](runbook-rebuild-argocd.md) (UNTESTED)
