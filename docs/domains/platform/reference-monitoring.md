@@ -8,7 +8,7 @@ status: active
 visibility: public
 reuse: lab-specific
 created: 2026-11-04
-updated: 2026-11-04
+updated: 2026-12-16
 related: [index.md, ../../decisions/0021-grafana-cloud-for-monitoring.md, ../../decisions/0026-grafana-managed-alert-rules-synced-from-git-by-ci.md, runbook-alerts.md, ../../../playbooks/05-monitoring-gateway/PLAYBOOK.md]
 blog: none
 ---
@@ -68,6 +68,8 @@ Credentials: the Alloy token is in the SOPS Secret `monitoring/grafana-cloud` (`
 - To find the largest families: `topk(10, count by (__name__) ({cluster="homelab"}))`.
 
 ## Alert rules
+
+The table below is the original set from 2026-11-04. The current full list (20 rules in groups `lab` and `chaos-lab`), with dashboards and gaps per service, is in the [observability inventory](reference-observability-inventory.md).
 
 `homelab-gitops/platform/monitoring/rules.yaml` holds one `PrometheusRule` named `lab`, group `lab`:
 
