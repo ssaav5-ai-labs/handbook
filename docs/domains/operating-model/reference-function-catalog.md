@@ -92,7 +92,7 @@ Sources: ITIL Version 5 practice names; SRE = Google SRE practices; DORA = the f
 
 | ID | Function | Sources | Level | Target | Agent | KPIs |
 |---|---|---|---|---|---|---|
-| AGT-01 | [Agent lifecycle management](reference-agent-lifecycle.md): design, build, test, approve, deploy, operate, evaluate, improve, retire every agent, crew and tool (owner: `platform-engineering`, AI Factory from wave 6) | ITIL Service Design, Service Validation and Testing, Release Management; ITIL Version 5 AI governance | 2 | 4 | ✅ gated skill PRs, game-day evals, GitOps deploys; 🔨 function card for every agent (wave 1), permission inventory, retirement checklist, golden path (wave 6) | Agents with a card and owner (target 100%); cost per successful task per agent; agents with an eval suite |
+| AGT-01 | [Agent lifecycle management](reference-agent-lifecycle.md): design, build, test, approve, deploy, operate, evaluate, improve, retire every agent, crew and tool (owner: `platform-engineering`; the AI Factory builds its golden path in wave 6) | ITIL Service Design, Service Validation and Testing, Release Management; ITIL Version 5 AI governance | 2 | 4 | ✅ gated skill PRs, game-day evals, GitOps deploys; 🔨 function card for every agent (wave 1), permission inventory, retirement checklist, golden path (wave 6) | Agents with a card and owner (target 100%); cost per successful task per agent; agents with an eval suite |
 
 ## Not covered on purpose
 

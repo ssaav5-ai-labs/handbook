@@ -58,7 +58,7 @@ Severity comes from the alert rule's `severity` label (set in Git), raised by He
 | Step | What happens | Who | Today | To build |
 |---|---|---|---|---|
 | Detect | Grafana rule fires | Grafana Cloud | ✅ | Alert-quality review (SRE-01) |
-| Log | `ops_metrics` writes the canonical incident record (ID = alert fingerprint plus start time, states fired → acknowledged → mitigated → resolved → closed, each timestamped) from Grafana's alert history; Hermes opens the Slack thread as the working space and adds context | `ops_metrics`, Hermes | ✅ thread only | Canonical record (wave 1) |
+| Log | `ops_metrics` writes the canonical incident record (ID = alert fingerprint plus start time, states fired → acknowledged → mitigated → resolved → closed, each timestamped) with a named source per state (Grafana for fired and resolved, Hermes events for acknowledged and closed, verified remediation or the fix PR for mitigated; unknown stays unknown); Hermes opens the Slack thread as the working space and adds context | `ops_metrics`, Hermes | ✅ thread only | Canonical record (wave 1) |
 | Categorise and prioritise | Severity, owning team (namespace label), affected SLO | Hermes `alert-triage` skill | Partly | Owner from labels (wave 1) |
 | What changed? | List PRs synced to the namespace in the last 24 h and running game days | crew tool | — | `recent_changes` tool (wave 2) |
 | Diagnose | Checks, evidence, likely cause | `investigate_alert` crew | ✅ | — |
@@ -69,7 +69,7 @@ Severity comes from the alert rule's `severity` label (set in Git), raised by He
 
 **Major incidents (SEV1/2):** Hermes stops proposing fixes, opens the breaker if it isn't open, posts a running timeline in the thread and mentions me. I am incident commander; Hermes is scribe; the crew keeps investigating on request. A post-incident review is required.
 
-**KPIs:** MTTA (alert to first Hermes post), MTTR (alert to resolved) per severity, % resolved without me, incidents per week by team, repeat incidents per signature.
+**KPIs:** MTTA (alert to Hermes's acknowledged event), MTTR (alert to resolved) per severity, % resolved without me, incidents per week by team, repeat incidents per signature.
 
 ## Problem management (SRE-03)
 

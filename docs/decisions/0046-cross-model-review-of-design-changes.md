@@ -43,7 +43,7 @@ Option 3.
 
 ## Consequences
 - Every design PR carries an independent critique and the author's answer to it: a visible record of where models disagreed, useful for me and for blog posts.
-- A small cost per review (tens of cents at current prices) and one more step before a design PR merges.
+- A cost per review of about 0.1-0.5 USD at current prices (first dry run, 44k input tokens: 0.53 USD, 0.10 USD when the provider cached the prompt), so the 5 USD budget covers roughly 10-50 reviews a month; context size is the main lever and one more step before a design PR merges.
 - The API reviewer has none of ChatGPT's memory of me; it only knows what the script sends. Good context selection (the linked documents) matters.
 - Lab content goes to one more provider through OpenRouter. Only public repos are sent.
 - Revisit if reviews stop changing outcomes for a month (then sample instead of reviewing every design PR), or when an IDP template (wave 6) can run the review as part of a golden path.

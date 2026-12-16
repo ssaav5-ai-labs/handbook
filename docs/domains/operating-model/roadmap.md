@@ -80,19 +80,19 @@ Functions: CI-01, EP-05, FIN-01 (baseline), PE-02 (owners), SRE-01 (alert qualit
 
 - Accept ADR-0045's team list; write the five teams as `Group`s and label every namespace with its owner (the minimum of ADR-0035, no Backstage yet).
 - **Metrics catalogue first.** Every KPI gets a definition before any code: unit, formula, source and its provenance, aggregation window, how missing data is handled, and who owns it. The catalogue is the authority; the scorecard only renders it.
-- **Canonical event and incident records.** `ops_metrics` writes one record per alert episode with explicit states and timestamps (fired, acknowledged, mitigated, resolved, closed) from Grafana's alert state history. Hermes threads add context; they are not the system of record.
+- **Canonical event and incident records.** `ops_metrics` writes one record per alert episode with explicit states and timestamps (fired, acknowledged, mitigated, resolved, closed), each from a named source: Grafana's alert state history for fired and resolved, a structured event that Hermes emits for acknowledged and closed, and `lab-remediate`'s verified action events (or the merged fix PR) for mitigated. A missing timestamp stays unknown; it is never inferred. Slack threads add context; they are not the system of record.
 - `ops_metrics`: a deterministic CronJob in `homelab-agents` computing:
     - DORA's five metrics, labelled by origin (human, agent, scheduled bot) so agent changes and experiments are visible apart from my own delivery;
     - MTTA and MTTR per severity, alerts per week, actionable ratio;
     - **agent metrics:** task success rate, failure and retry rate, eval score and regressions, % of tasks finished without intervention, denied or policy-blocked actions, agent-made change failure rate;
     - **human intervention:** interventions per successful task, approval latency, and the reason for each intervention (a reaction or one-word reply in Slack), replacing approval count as the toil proxy;
-    - **cost baseline:** spend per model and provider, per gateway key, per agent and function, input and output tokens, cost per investigation, per successful and per failed task, and a power-cost estimate per node.
+    - **cost baseline:** every agent task carries a task ID, its function and agent, and a terminal outcome, so spend can be attributed beyond the gateway key and reconciled against gateway totals; spend per model and provider, per gateway key, per agent and function, input and output tokens, cost per investigation, per successful and per failed task, and a power-cost estimate per node.
 - `ops_scorecard`: a crew tool that reads those numbers and writes a one-paragraph verdict (alias `fast`); Hermes posts it every Monday next to the capacity report. Small samples are shown as counts with run charts, not percentages that swing on one event.
-- **Baseline security:** a credential inventory with expiry dates (metadata only), an agent identity and permission inventory (every ServiceAccount, GitHub token or App, gateway key and MCP write tool, mapped to its function card), and a check that every repo still has protect-main, required checks, secret scanning and push protection.
+- **Baseline security:** a credential inventory with expiry dates by identity type (an expiry, or a documented non-expiring status such as a ServiceAccount with projected tokens, plus a review date; metadata only), an agent identity and permission inventory (every ServiceAccount, GitHub token or App, gateway key and MCP write tool, mapped to its function card), and a check that every repo still has protect-main, required checks, secret scanning and push protection.
 - **Platform consumers:** a short page listing the three consumers (human developers, platform engineers, agents), the golden paths each needs today, and the interface each uses. It drives every later wave's design and becomes Backstage's template list in W6.
 - Function cards now apply to every agent, crew, tool and platform service ([agent lifecycle](reference-agent-lifecycle.md)).
 
-**Gate:** four weekly scorecards in a row with every W1 KPI defined in the catalogue and baselined; every namespace has an owner label; every agent identity is in the inventory with an owner and expiry.
+**Gate:** four weekly scorecards in a row with every W1 KPI defined in the catalogue and baselined; every namespace has an owner label; every agent identity is in the inventory with an owner and an expiry or review date; every agent, crew and tool has a function card; the repo-protection check passes on every repo.
 
 ## Wave 2: reliability and operational excellence (playbook 13)
 
@@ -101,10 +101,10 @@ Functions: SRE-02, SRE-03, SRE-04, SRE-06, SRE-08, SEC-05 (audit log).
 - **User-facing SLIs first.** For each shared service, write down who consumes it and what they experience, then set the SLO on that: for the gateway, the success rate and latency of model calls as agents and harnesses see them; for Hermes, alerts acknowledged within the target; for Argo CD, merged changes synced and healthy within the target. Component uptime is a supporting signal, not the SLO. Record each service's dependencies.
 - **Observability kit (SRE-08):** shared-service dashboards move into Git and CI syncs them to Grafana Cloud, as alert rules already are (ADR-0026). Templates per service type (HTTP service, worker or CronJob, LLM agent) each give a dashboard, recording and alert rules and an SLO, filled in from catalogue labels. The three new SLOs are the first services built from it.
 - `recent_changes` and `problem_review` crew tools, problem records and the post-incident review rule ([design](design-change-incident-problem.md)).
-- Monthly restore drill: one VM or etcd restore in a scratch target, timed, reported by Hermes.
-- **Operational security:** Kubernetes audit log to Loki with alerts on exec, Secret reads and RBAC changes; the first access review (manual, using the W1 inventory); `lab-remediate`'s scope and permissions reviewed before any widening of its allow-list.
+- Monthly restore drill: one VM or etcd restore in a scratch target, performed by me, verified against a written pass criterion, with measured recovery time; Hermes reports it.
+- **Operational security:** Kubernetes audit log to Loki at metadata level only (no request or response bodies) with alerts on exec, Secret reads and RBAC changes; the first access review (manual, using the W1 inventory); `lab-remediate`'s scope and permissions reviewed before any widening of its allow-list.
 
-**Gate:** three SLOs live for four weeks with budgets on the scorecard; every shared-service dashboard comes from Git; one problem record closed by a merged fix; one restore drill reported; audit alerts live.
+**Gate:** three SLOs live for four weeks with budgets on the scorecard; every shared-service dashboard comes from Git; one problem record resolved by a merged and synced fix (closure, after 30 days without recurrence, is tracked separately); one restore drill passed against its criterion; audit alerts live.
 
 ## Wave 3: governed autonomy (playbook 14)
 
@@ -124,7 +124,7 @@ Agents already merge a few low-risk classes under the 2026-12-04 merge policy. T
 Functions: SEC-01..05, CI-03.
 
 - Image and configuration scans: Trivy in CI for every image, plus a nightly cluster scan as a CronJob that may run on any node (no pin) and posts critical findings to Slack with an owner; a weekly `vuln_digest` tool turns findings into bump PRs.
-- `access_review` monthly as a crew tool: cluster bindings, GitHub tokens and App installs, gateway keys, diffed against Git, the W1 inventory and each function card.
+- `access_review` monthly as a crew tool: cluster bindings, GitHub tokens and App installs, gateway keys, diffed against Git, the W1 inventory and each function card. The crews' shared reader role stays without RBAC access: a separately scoped collector (its own ServiceAccount, approved by me) writes sanitized, metadata-only records that the crew tool reads. New grants always need my approval.
 - Admission policy in audit mode, preferring Kubernetes' built-in ValidatingAdmissionPolicy (no extra pods) over Kyverno; enforce mode for rules that have been clean for two weeks.
 - A risk register page fed by expiring credentials, untested restores, single-node dependencies and open questions.
 
@@ -149,10 +149,10 @@ Functions: PE-04, PE-02, PE-01, AGT-01.
 
 - Backstage (ADR-0034) with the catalogue from the taxonomy (ADR-0035): every service, agent and function card visible as a `System` or `Component` with owner, KPIs, SLO, cost and runbook. It exposes capabilities that already work; it is not where they get invented.
 - Golden-path templates from the W1 consumer list: a new service and a new agent tool, each including the observability kit, function card, evals and permissions request by default; the template's check fails without them. AI Factory products get the same default.
-- The AI Factory's first job is the [agent lifecycle](reference-agent-lifecycle.md): agents are designed, tested, approved, deployed, operated, improved and retired through it.
+- The AI Factory's first job is the golden path for the [agent lifecycle](reference-agent-lifecycle.md): agents are designed, tested, approved, deployed, operated, improved and retired through it. `platform-engineering` stays accountable for AGT-01; moving ownership would need its own ADR (ADR-0045).
 - Backstage runs on `k3s-03` (local-path storage): a single-node dependency that is acceptable for the lab, with a documented backup and rebuild procedure. A company would run it replicated with an external database.
 
-**Gate:** catalogue coverage 100% of namespaces, repos and agents; a new crew tool created from the template reaches production through the standard-change path with its kit, card and evals.
+**Gate:** catalogue coverage 100% of namespaces, repos and agents; a new crew tool created from the template reaches production with its kit, card and evals, through an already-qualified read-only standard-change class or else the normal human-reviewed path.
 
 ## Dependencies, assumptions and risks
 
@@ -175,7 +175,8 @@ A gate is allowed to fail, and that is useful evidence. When it does:
 1. The wave stays open, and the scorecard shows the gate as missed with the reason.
 2. A DMAIC project or problem record is opened for the cause, whichever fits.
 3. Either the wave is fixed and the observation window restarts, or I waive the gate in writing: a journal entry with the rationale, the risk I'm accepting, compensating controls and a date to look again.
-4. A wave that depends on the failed gate does not start its build unless the waiver covers it explicitly.
+4. A wave that depends on the failed gate does not start its build unless the waiver covers it explicitly. Work already started on it may continue in Git, but nothing that needs the upstream evidence (for example agent-merged change classes needing W2's audit alerts) is deployed or enabled until the gate passes.
+5. Waivers cover roadmap milestones only. Accepted ADR constraints and mandatory security controls (guardrails, always-human changes, secret handling) cannot be waived here; changing them takes an ADR.
 
 ## Budget and footprint
 
