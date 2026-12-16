@@ -65,8 +65,8 @@ curl -s http://localhost:4000/key/generate \
 kill %1
 ```
 
- Add it to the devbox as the `agent` user: `REVIEW_GATEWAY_KEY=<key>` in `~/.agent-env`. Store it in your password manager.
-**Verify:** the agent runs `grep -c '^REVIEW_GATEWAY_KEY=' ~/.agent-env` → `1` (never prints the value).
+ Then add it on the devbox VM as the `agent` user (prompt `agent@devbox`, not a dev container; see [where you are](../../docs/domains/workstation/howto-devbox-agent-user.md#where-you-are-four-shells)): `read -rsp 'key: ' K; echo; printf 'REVIEW_GATEWAY_KEY=%s\n' "$K" >> ~/.agent-env; unset K`. The key is printed once by `/key/generate`; never paste it into a chat. Store it in your password manager.
+**Verify:** at `agent@devbox`, `hostname; awk -F= '/^REVIEW_GATEWAY_KEY=/{print NR": length "length($2)}' ~/.agent-env` prints `devbox` and one line with a non-zero length (never the value).
 **Record:** journal entry (key alias and budget, never the key).
 
 ### 3. Allow the script without a prompt 🧑
