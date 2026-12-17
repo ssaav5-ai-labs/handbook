@@ -15,7 +15,7 @@ blog: candidate
 
 # Chaos game day 2 report
 
-Game day 1 showed that the agents could fix faults unattended, but every gain came from fixing the harness. Game day 2 (14 to 17 December 2026, [playbook 11](../../../playbooks/11-game-day-2-skill-learning/PLAYBOOK.md)) asked a harder question: **can the agents get better through their skills alone**, with a retro crew writing lessons as gated pull requests ([ADR-0044](../../decisions/0044-skills-learn-through-gated-prs-with-slack-hitl.md))?
+Game day 1 showed that the agents could fix faults unattended, but every gain came from fixing the harness. Game day 2 (14 to 17 December 2026, [playbook 11](https://github.com/ssaav5-ai-labs/handbook/blob/main/playbooks/11-game-day-2-skill-learning/PLAYBOOK.md)) asked a harder question: **can the agents get better through their skills alone**, with a retro crew writing lessons as gated pull requests ([ADR-0044](../../decisions/0044-skills-learn-through-gated-prs-with-slack-hitl.md))?
 
 Same five slots every cycle: F2 config drift, F3 out of memory, F8 stuck pod, F5 network partition and B1 breaker drill (two namespaces fail at once). Each slot scores out of 100, so a cycle scores out of 500. `lab-remediate` stayed armed throughout.
 
