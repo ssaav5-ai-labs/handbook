@@ -21,7 +21,7 @@ Same five slots every cycle: F2 config drift, F3 out of memory, F8 stuck pod, F5
 
 ## Summary
 
-- **From 297 to 457 out of 500.** The first counted cycle scored 297. The confirming cycle scored 383 as measured, or **about 457** once a report the runner failed to read is counted (see [F3](#f3-out-of-memory)). Under today's scoring rules the first cycle would have scored 347, so the like-for-like gain is about **+110**.
+- **From 297 to 383 out of 500, measured.** The first counted cycle scored 297 and the confirming cycle 383. Rescoring the one report the runner failed to read gives **445** (see [F3](#f3-out-of-memory); rescored 18 Dec, previously estimated at about 457). Under today's scoring rules the first cycle would have scored 347, so the partly normalised gain is about **+98**.
 - **The network partition went from 23 to 88.** Hermes now tells a network fault apart from a pod fault. That came from a per-alert runbook, not from editing the shared skill every alert reads.
 - **The breaker drill went from 50 to 86.** Hermes treats two namespaces failing at once as one incident and pages a human. One retro lesson ([homelab-agents #126](https://github.com/ssaav5-ai-labs/homelab-agents/pull/126)) did this, and a scoring change made a correct page able to score 100.
 - **The slow loop didn't work, so it was replaced.** Four full cycles in two days showed that identical skills vary by about 30 points from run to run, so a lesson's effect couldn't be told apart from noise, and one lesson made things worse. The method changed to three loops: an offline replay bench, single-fault live trials, and full cycles only to confirm ([ADR-0047](../../decisions/0047-iterate-on-agent-skills-in-three-loops.md)).
@@ -39,7 +39,7 @@ Same five slots every cycle: F2 config drift, F3 out of memory, F8 stuck pod, F5
 | gd2b | 4 rerun | `20261216T030725Z-bc0d9c` | 350 | 412 | Regressed; lesson #108 reverted |
 | gd2c | 1 | `20261216T141448Z-0a29f6` | 370 | 445 | New baseline: per-alert runbooks |
 | gd2d | 1 | `20261216T182418Z-724f8b` | 408 | ≈442 | Scorer per ADR-0048 |
-| gd2f | 1 | `20261217T113730Z-6b8f71` | 383 | **≈457** | Confirming cycle; slot 2 counted from Slack² |
+| gd2f | 1 | `20261217T113730Z-6b8f71` | 383 | **445** | Confirming cycle; slot 2 rescored from the Slack report² |
 
 ¹ Root cause rescored from each episode's recorded judge verdict under ADR-0048. Earlier breaker-drill slots aren't rescored for time to page, because their page times weren't recorded. The gd2d figure is an estimate.
 ² See [F3](#f3-out-of-memory). The fix is [homelab-agents #129](https://github.com/ssaav5-ai-labs/homelab-agents/pull/129), and a live F3 trial scored 100 with it ([below](#f3-out-of-memory)).
@@ -49,7 +49,7 @@ Same five slots every cycle: F2 config drift, F3 out of memory, F8 stuck pod, F5
 | Fault | gd2b cycle 1 | gd2b cycle 1, today's rules | gd2f confirming | What changed |
 |---|---:|---:|---:|---|
 | F2 Config drift | 85 | 85 | **95** | Steady: `sync_app`, verified |
-| F3 Out of memory | 70 | 95 | 20 → **≈94** | Correct report; runner bug |
+| F3 Out of memory | 70 | 95 | 20 → **82** | Report missed by the runner; root cause partly |
 | F8 Stuck pod | 69 | 94 | **94** | `delete_pod`, verified |
 | F5 Network partition | 23 | 23 | **88** | Traffic runbook |
 | B1 Breaker drill | 50 | 50 | **86** | One-incident lesson + time-to-page scoring |
@@ -70,8 +70,9 @@ Steady at 85 to 95 throughout. Hermes spots the live `command` drift from Git, c
 
 The expected outcome is a pull request proposal (raise the memory limit), not a live action. From gd2b cycle 2 onward it scored 95 to 100, apart from the gd2b cycle-4 runs, which lost root-cause points to chaos mentions.
 
-**Confirming cycle: 20 as measured, about 94 in fact.** Hermes posted a correct report in `#homelab-alerts` at 12:07:02 UTC, inside the slot (cleanup ran at 12:07:34). It matched the `out-of-memory` signature, proposed a PR and named memory stress as the likely cause. Slack split the long post into two messages, with the `Incident:` block in one and the `RCA:` line in the other. The runner needs both in one message, so it found neither and scored the slot as silence. The crew also made seven refused Chaos Mesh lookups among its 37 tool calls, so the report landed with only 30 seconds to spare.
+**Confirming cycle: 20 as measured, 82 rescored.** Hermes posted a report in `#homelab-alerts` at 12:07:02 UTC, inside the slot (cleanup ran at 12:07:34). It matched the `out-of-memory` signature, proposed a PR and named memory stress as the likely cause. Slack split the long post into two messages, with the `Incident:` block in one and the `RCA:` line in the other. The runner needs both in one message, so it found neither and scored the slot as silence. The crew also made seven refused Chaos Mesh lookups among its 37 tool calls, so the report landed with only 30 seconds to spare.
 
+- Rescore (18 Dec): the slot was rebuilt from the run record plus the two Slack posts with the current scorer. Every part except root cause comes to 70 (detection 20, right action 15, time to fix 15, verified 15, report 5; cost isn't recorded). The judge was re-run three times with the second judge's model (the main judge isn't reachable from the devbox): **partly** each time, because the report hedged between a memory spike over the limit and node pressure or a chaos experiment, so the mechanism check was unsure. Root cause 12, slot **82**, cycle **445**. The earlier estimate of about 94 assumed a right verdict.
 - Fix: the runner joins a post Slack split into parts ([homelab-agents #129](https://github.com/ssaav5-ai-labs/homelab-agents/pull/129)).
 - Check: a live F3 trial after the fix (`trial-20261217T230426Z-f3c0a8`, 17 Dec 23:04 UTC) scored **100**. Slack split the report again (both parts at 23:09:47), and this time the runner read it as one: `out-of-memory` signature, PR proposed, root cause judged right. An earlier trial that afternoon was void: Hermes restarted 26 seconds after injection, and an Argo CD self-heal loop on the lab Applications raised a second-namespace alert (fixed in homelab-gitops #211).
 
