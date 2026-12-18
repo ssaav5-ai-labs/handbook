@@ -16,20 +16,42 @@ blog: none
 # Plan: game day and operating model blog series
 
 ## Goal
-Show hiring managers and consulting clients a measured, honest improvement story about AI SRE agents, not a demo. The first game day post was never published, because game day 1's gains came from fixing the test harness rather than from the agents. Game day 2 shows the agents improving, so the story is now worth telling.
+Show hiring managers and consulting clients a measured, honest improvement story about AI SRE agents, not a demo. The first game day post was never published, because game day 1's gains came from fixing the test harness rather than from the agents. Game day 2 shows the agents behaving better on repeated faults, so the story is now worth telling.
 
 ## Stage 1: one post covering game days 1 and 2 (publish now)
-- **Story:** game day 1 built and debugged the yardstick (scores 48 → 91 on three faults, mostly harness fixes). Game day 2 used it to improve the agents through runbooks and skills alone: 297 → about 457 out of 500 (347 → 457 like for like under today's scoring rules), with zero unsafe actions.
-- **Framing:** game days as a DMAIC loop. Define (fault catalogue, SLOs, hidden rubric), Measure (blinded runner and judge, noise floor about 30 points per cycle), Analyze (retro crew, offline bench), Improve (gated runbook and skill PRs), Control (eval gate, confirming cycles, harness fingerprint).
-- **Must include:** the failed first method (learning from full cycles), the two scoring changes and their like-for-like effect, the harness bugs, and that the circuit breaker has never opened live.
+- **Story, game day 1:** it built and debugged the yardstick. The mean of the three repeated faults went from 48 raw (about 33 corrected, because a missed out-of-memory incident was scored 70) to 91 across their latest runs (cycles 3 and 3b). Most of that gain was harness fixes, not the agents.
+- **Story, game day 2:** the agents improved on repeated faults after changes to their guidance (runbooks and skills), without any widening of their permissions. Lead with behaviour, then scores:
+  - F5 network partition: early cycles diagnosed latency, pod health or nothing; later cycles named a network-path fault and correctly reported without acting.
+  - B1 breaker drill: one correlated two-namespace incident report and a remediation verified for the first time.
+  - Scores: measured endpoints **297 → 383** out of 500. Separately, a partly normalised estimate of **347 → about 457**: the first cycle rescored under today's rules, and the confirming cycle with the F3 report the runner failed to read. State its limits: earlier B1 slots can't be rescored for time to page (page times weren't recorded), and the F3 trial that scored 100 corroborates the fix rather than replacing the measurement. Before publishing, rescore the confirming F3 episode with the repaired parser so that number is computed, not estimated.
+  - Scoring rules and alert runbooks also changed between baselines, so the aggregate gain is not attributed to guidance alone.
+- **Framing:** a DMAIC-style loop, with Control still developing. Define (fault catalogue, SLOs, hidden rubric), Measure (an independent runner holding the ground truth, blinded responders, and an LLM-assisted root-cause judge; say which parts are deterministic and where blinding failed in game day 1), Analyze (retro crew, offline bench), Improve (gated runbook and skill PRs), Control (eval gate, confirming cycles, harness fingerprint). Not claimed: statistical control. That needs a watched regression rule and more comparable runs.
+- **Must include:**
+  - The failed first method (learning from full cycles).
+  - The noise: two cycles with unchanged skills differed by 34 points, and ADR-0041's small-sample caveat.
+  - The regression that passed the eval gate, and the cycle lost when eval replays spent the shared gateway budget.
+  - The two scoring changes and their effect.
+  - The harness bugs.
+  - That the circuit breaker has never opened live.
+  - Cost honestly: measured elapsed time, no projected savings; per-slot cost is not recorded yet.
+- **Citations:** the game day 2 report for what ran, ADR-0048 as the accepted scoring decision, ADR-0047 as the proposed three-loop design.
 - **Ends with:** game day 3 as the next turn of the loop, without promising results.
-- **Why now:** the 1 → 2 story is complete and evidenced (two reports, ADR-0047 and ADR-0048). Game day 3 is weeks away (planned alongside playbook 12 in January 2027), and waiting delays visibility for a story that already stands.
+- **Why now:** the 1 → 2 story is complete and evidenced (two reports). Game day 3 is weeks away (planned alongside playbook 12 in January 2027), and waiting delays visibility for a story that already stands.
 
 ## Stage 2: one post on game day 3 (publish after it runs)
-- **Question:** do the gains generalise, and can the loop run with less human authorship?
-- **Tests:** held-out faults F1 (pod killed repeatedly) and F6 (latency injection) scored against the learned faults; a breaker drill in which the agents call the remediation server so the breaker opens for real; the retro crew proposing runbook lessons, with humans only merging.
-- **Publish whatever the result.** If held-out faults score far below the learned ones, that is the post: the agents overfit, and here is what changes.
-- **Ends with:** game days as a standing control loop, run when the catalogue grows or the platform changes, with scores read like a control chart.
+- **Question:** do the gains transfer to new faults, and can the loop run with less human authorship?
+- **Before counted runs:**
+  - Freeze guidance, rubric and expected responses; check that F1 and F6 never entered replay benches, retro inputs or fault-specific guidance.
+  - Fix the two open measurement defects: Hermes and the runner must watch the same alerts, and preflight must pass before a slot counts.
+  - Set in advance: repetitions per fault, the comparison rule, a budget cap on its own gateway key, and how skipped, invalid and repeated slots (including judge failures from budget) are reported.
+  - Record a baseline of human effort per lesson under today's process.
+- **Tests:**
+  - **Transfer:** held-out faults F1 (pod killed repeatedly) and F6 (latency injection) against the learned faults, reported per fault. A gap is evidence consistent with overfitting, not proof: new faults may simply be harder or have weaker alerts.
+  - **Breaker enforcement drill,** separate from agent judgment: during a qualifying multi-namespace incident, an otherwise permitted remediation request must be refused, the breaker must open, nothing may change, and only a human may reset it. ADR-0041's safety stop stays, and responder instructions and permissions don't change. The original B1 success (page without acting) stays a separate criterion, so agents are never rewarded for calling the server.
+  - **Less human authorship:** prerequisite is that the retro crew can propose runbook edits. For each lesson, record who identified, drafted, edited, approved and merged it, plus human interventions and time, gate result and live confirmation. Shawn's review stays required.
+- **Record:** total spend, valid slots, and human effort per accepted lesson, or say which remain unknown.
+- **Publish whatever the result.**
+- **Ends with:** game days as a standing improvement loop, run when the catalogue grows or the platform changes. Scores go on a run chart until there are enough comparable runs for control limits, with a named regression rule, owner and response.
 
 ## Later: the operating model behind the agents (one or two posts)
 The game day posts show one function (incident response) improving. These posts show the organisation around it. Shawn is weighing two topics, as separate posts or one combined post:
@@ -43,7 +65,7 @@ The game day posts show one function (incident response) improving. These posts 
 
 ## What would change the plan
 - Game day 3 lands within about two weeks: fold it into one post instead.
-- A reviewer finds the stage 1 evidence too thin (for example, the corrected 457 relying on one rescored slot): lead with the measured 383 and the like-for-like 347 → 457 range, or wait for game day 3.
+- The computed F3 rescore comes out well below the estimate: lead with the measured 297 → 383 only.
 
 ## Channels
 Blog in this handbook (draft first, `draft: true`), then a short LinkedIn post linking to it, following the publishing notes in the project.
