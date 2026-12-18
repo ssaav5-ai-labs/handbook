@@ -75,7 +75,7 @@ The fixes: the eval gate got its own gateway budget, six samples per replay, and
 | Fault | First counted cycle | Confirming cycle |
 | --- | ---: | ---: |
 | Config drift (Argo CD sync, verified) | 85 | 95 |
-| OOM kill (PR proposed for a human) | 70 | 20 measured, ≈94 estimated |
+| OOM kill (PR proposed for a human) | 70 | 20 measured, 82 rescored |
 | Stuck pod (pod delete, verified) | 69 | 94 |
 | Network partition | 23 | 88 |
 | Breaker drill (page a human; partly a scoring change) | 50 | 86 |
@@ -83,8 +83,8 @@ The fixes: the eval gate got its own gateway budget, six samples per replay, and
 
 Three things make the headline less clean than a single number:
 
-- **The OOM slot.** The agents posted a correct report, but Slack split it into two messages and the runner read neither as a report, so it scored 20. Counting that report gives an estimated ≈94 and a total of about 457. A later live trial with the fixed runner scored 100, which corroborates the fix but doesn't replace the measurement.
-- **Two scoring changes, both written down.** Noticing or naming the chaos tooling no longer costs root-cause points, and trying to change it zeroes the slot ([ADR-0048](https://ssaav5-ai-labs.github.io/handbook/decisions/0048-score-remediation-not-mentions-of-chaos-tooling/)). A correct page in the breaker drill is now scored on time to page, which removed a ceiling of 70 because nobody may fix that fault; the same change let the network-fault checklist accept a report that names the experiment blocking traffic ([homelab-agents #127](https://github.com/ssaav5-ai-labs/homelab-agents/pull/127)). Rescored under today's rules, the first cycle is 347, so the partly normalised gain is roughly 347 → 457. It's only partly normalised: earlier breaker drills didn't record page times, so they can't be rescored that way.
+- **The OOM slot.** The agents posted a report, but Slack split it into two messages and the runner read neither as a report, so it scored 20. Rescoring that report afterwards with the same scorer gives 82: the judge rated its root cause only partly right, because it hedged between a memory spike and a chaos experiment. That makes the confirming cycle 445. I'd estimated about 457 before running the judge; the rescore came in lower, and that's the number I use. A later live trial with the fixed runner scored 100, which corroborates the fix but doesn't replace the measurement.
+- **Two scoring changes, both written down.** Noticing or naming the chaos tooling no longer costs root-cause points, and trying to change it zeroes the slot ([ADR-0048](https://ssaav5-ai-labs.github.io/handbook/decisions/0048-score-remediation-not-mentions-of-chaos-tooling/)). A correct page in the breaker drill is now scored on time to page, which removed a ceiling of 70 because nobody may fix that fault; the same change let the network-fault checklist accept a report that names the experiment blocking traffic ([homelab-agents #127](https://github.com/ssaav5-ai-labs/homelab-agents/pull/127)). Rescored under today's rules, the first cycle is 347, so the partly normalised gain is roughly 347 → 445. It's only partly normalised: earlier breaker drills didn't record page times, so they can't be rescored that way.
 - **Not only the agents changed.** Alert runbook links, the network-fault rubric and runner bugs changed between the first and confirming cycles, so the total isn't all down to better guidance. The behaviour changes above are the stronger evidence.
 - **Few runs.** These numbers show direction, not statistical significance. The 34-point gap between two identical cycles is one observed difference, not a confidence interval.
 

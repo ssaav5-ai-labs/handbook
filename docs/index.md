@@ -26,7 +26,7 @@ hide: [navigation, toc]
 <div class="hb-stats" markdown>
 <div class="hb-stat"><span class="hb-num">3</span><span class="hb-label">incidents fixed and verified with nobody watching</span></div>
 <div class="hb-stat"><span class="hb-num">0</span><span class="hb-label">agent actions outside policy</span></div>
-<div class="hb-stat"><span class="hb-num">347→457</span><span class="hb-label">game day 2 score out of 500, like for like, from skill lessons alone</span></div>
+<div class="hb-stat"><span class="hb-num">297→383</span><span class="hb-label">game day 2 score out of 500 as measured (347→445 rescored under today's rules)</span></div>
 <div class="hb-stat"><span class="hb-num">40+</span><span class="hb-label">architecture decisions, each with options and trade-offs</span></div>
 </div>
 
@@ -70,7 +70,7 @@ Agents never change the cluster directly. They read through read-only MCP tools,
 
     ---
 
-    Can agents improve through their skills alone? From 347 to about 457 out of 500, like for like. When full cycles proved too noisy to judge a lesson, the method changed to three faster loops.
+    Can agents improve through runbooks and skills, without new permissions? From 297 to 383 out of 500 as measured (347 to 445 rescored under today's rules). When full cycles proved too noisy to judge a lesson, the method changed to three faster loops.
 
     [:octicons-arrow-right-24: Read the report](domains/ai-stack/report-chaos-game-day-2.md)
 
@@ -120,7 +120,7 @@ Agents never change the cluster directly. They read through read-only MCP tools,
 - <span class="hb-date">3 Dec</span> **Guarded remediation and chaos game days.** ([ADR-0040](decisions/0040-guarded-auto-remediation-with-circuit-breaker.md), [ADR-0041](decisions/0041-chaos-game-days-score-and-improve-agents.md))
 - <span class="hb-date">6–7 Dec</span> **Game day 1.** First unattended, verified fixes. ([report](domains/ai-stack/report-chaos-game-day-1.md))
 - <span class="hb-date">13 Dec</span> **Agents that learn.** Skills improve through gated pull requests; humans approve only security-boundary changes. ([ADR-0044](decisions/0044-skills-learn-through-gated-prs-with-slack-hitl.md))
-- <span class="hb-date">14–17 Dec</span> **Game day 2.** 347 → about 457 out of 500 from skill lessons and per-alert runbooks; three-loop method; zero unsafe actions. ([report](domains/ai-stack/report-chaos-game-day-2.md), [ADR-0047](decisions/0047-iterate-on-agent-skills-in-three-loops.md), [ADR-0048](decisions/0048-score-remediation-not-mentions-of-chaos-tooling.md))
+- <span class="hb-date">14–17 Dec</span> **Game day 2.** 297 → 383 out of 500 measured (347 → 445 rescored) after skill lessons and per-alert runbooks; three-loop method; zero unsafe actions. ([report](domains/ai-stack/report-chaos-game-day-2.md), [ADR-0047](decisions/0047-iterate-on-agent-skills-in-three-loops.md), [ADR-0048](decisions/0048-score-remediation-not-mentions-of-chaos-tooling.md))
 
 </div>
 
