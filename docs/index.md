@@ -7,7 +7,7 @@ status: active
 visibility: public
 reuse: portable
 created: 2026-10-20
-updated: 2026-12-15
+updated: 2026-12-18
 hide: [navigation, toc]
 ---
 
@@ -18,7 +18,7 @@ hide: [navigation, toc]
 
 <p class="hb-lede">A production-inspired platform on three Proxmox nodes and HA k3s, run through GitOps. AI agents triage alerts, find root causes and apply a few reversible fixes on their own, inside guardrails, and every incident is scored. Every decision on the way is written down here.</p>
 
-[Read the game day report](domains/ai-stack/report-chaos-game-day-1.md){ .md-button .md-button--primary }
+[Read the game day 2 report](domains/ai-stack/report-chaos-game-day-2.md){ .md-button .md-button--primary }
 [See the decisions](decisions/index.md){ .md-button }
 [Browse the code](https://github.com/ssaav5-ai-labs){ .md-button }
 </div>
@@ -26,7 +26,7 @@ hide: [navigation, toc]
 <div class="hb-stats" markdown>
 <div class="hb-stat"><span class="hb-num">3</span><span class="hb-label">incidents fixed and verified with nobody watching</span></div>
 <div class="hb-stat"><span class="hb-num">0</span><span class="hb-label">agent actions outside policy</span></div>
-<div class="hb-stat"><span class="hb-num">33→91</span><span class="hb-label">game day score on repeated faults, out of 100</span></div>
+<div class="hb-stat"><span class="hb-num">347→457</span><span class="hb-label">game day 2 score out of 500, like for like, from skill lessons alone</span></div>
 <div class="hb-stat"><span class="hb-num">40+</span><span class="hb-label">architecture decisions, each with options and trade-offs</span></div>
 </div>
 
@@ -46,6 +46,12 @@ The lab applies the practices of leading an engineering team to a team of people
 | **Change management** | People and agents use the same reviewed pull-request path | [ADR-0038](decisions/0038-claude-coordinates-changes-gitops-only-write-path.md) |
 | **Continuous improvement** | A 0-5 maturity scale per function, weekly KPIs and DMAIC when one slips; being built | [ADR-0045](decisions/0045-run-the-lab-as-agent-teams-by-function.md) |
 
+## Agents that get better
+
+In game day 2 the agents improved through their own skills: lessons written as gated pull requests and per-alert runbooks, each proven on an offline bench and single-fault trials before a confirming cycle ([ADR-0047](decisions/0047-iterate-on-agent-skills-in-three-loops.md)).
+
+[![Game day 2 scoreboard: per-fault score out of 100, first counted cycle vs confirming cycle; network partition 23 to 88, breaker drill 50 to 86](assets/gd2-scoreboard.svg){ .hb-flow }](domains/ai-stack/report-chaos-game-day-2.md)
+
 ## One incident, start to finish
 
 ![Animated timeline: a config drift is detected, diagnosed, fixed and verified 13 minutes 15 seconds after the fault, with nobody watching](assets/incident-flow.svg){ .hb-flow }
@@ -59,6 +65,14 @@ Agents never change the cluster directly. They read through read-only MCP tools,
 ## Featured case studies
 
 <div class="grid cards hb-cards" markdown>
+
+-   **Chaos game day 2**
+
+    ---
+
+    Can agents improve through their skills alone? From 347 to about 457 out of 500, like for like. When full cycles proved too noisy to judge a lesson, the method changed to three faster loops.
+
+    [:octicons-arrow-right-24: Read the report](domains/ai-stack/report-chaos-game-day-2.md)
 
 -   **Chaos game day 1**
 
@@ -106,6 +120,7 @@ Agents never change the cluster directly. They read through read-only MCP tools,
 - <span class="hb-date">3 Dec</span> **Guarded remediation and chaos game days.** ([ADR-0040](decisions/0040-guarded-auto-remediation-with-circuit-breaker.md), [ADR-0041](decisions/0041-chaos-game-days-score-and-improve-agents.md))
 - <span class="hb-date">6–7 Dec</span> **Game day 1.** First unattended, verified fixes. ([report](domains/ai-stack/report-chaos-game-day-1.md))
 - <span class="hb-date">13 Dec</span> **Agents that learn.** Skills improve through gated pull requests; humans approve only security-boundary changes. ([ADR-0044](decisions/0044-skills-learn-through-gated-prs-with-slack-hitl.md))
+- <span class="hb-date">14–17 Dec</span> **Game day 2.** 347 → about 457 out of 500 from skill lessons and per-alert runbooks; three-loop method; zero unsafe actions. ([report](domains/ai-stack/report-chaos-game-day-2.md), [ADR-0047](decisions/0047-iterate-on-agent-skills-in-three-loops.md), [ADR-0048](decisions/0048-score-remediation-not-mentions-of-chaos-tooling.md))
 
 </div>
 

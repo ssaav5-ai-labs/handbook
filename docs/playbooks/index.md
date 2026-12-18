@@ -7,7 +7,7 @@ status: active
 visibility: public
 reuse: portable
 created: 2026-10-20
-updated: 2026-12-15
+updated: 2026-12-18
 ---
 
 # Playbook catalog
@@ -27,9 +27,9 @@ Each playbook is a few manual steps plus one prompt. See [how the agent runs the
 | 06  | Hermes on k3s (sandboxed)                                                                                                                                                           | homelab-gitops, homelab-agents | 05         | done 2026-11-08 |
 | 07  | [SRE management agents (CrewAI over MCP tools)](https://github.com/ssaav5-ai-labs/handbook/blob/main/playbooks/07-sre-crews/PLAYBOOK.md)                                                                                                                               | homelab-agents, homelab-gitops | 06         | done 2026-11-13 |
 | 08  | AI dev factory                                                                                                                                                                      | ai-factory                     | 05         | planned         |
-| 09  | [Job-search agent: finds and drafts, you apply](https://github.com/ssaav5-ai-labs/handbook/blob/main/playbooks/09-job-search/PLAYBOOK.md) | homelab-agents, homelab-gitops | 07 | done 2026-11-19, paused 2026-12-15 |
+| 09  | [Job-search agent: finds and drafts, you apply](https://github.com/ssaav5-ai-labs/handbook/blob/main/playbooks/09-job-search/PLAYBOOK.md) | homelab-job-search (private; was homelab-agents), homelab-gitops | 07 | done 2026-11-19, paused 2026-12-15 |
 | 10  | [Self-improving remediation loop: chaos game days that score the SRE agents](https://github.com/ssaav5-ai-labs/handbook/blob/main/playbooks/10-chaos-remediation-loop/PLAYBOOK.md) | homelab-agents, homelab-gitops | 07, 02c | done 2026-12-07 |
-| 11  | [Game day 2: show the agents learning, through gated skill PRs](https://github.com/ssaav5-ai-labs/handbook/blob/main/playbooks/11-game-day-2-skill-learning/PLAYBOOK.md) | homelab-agents, homelab-gitops | 10 | in progress |
+| 11  | [Game day 2: show the agents learning, through gated skill PRs](https://github.com/ssaav5-ai-labs/handbook/blob/main/playbooks/11-game-day-2-skill-learning/PLAYBOOK.md) | homelab-agents, homelab-gitops | 10 | done 2026-12-17 ([report](../domains/ai-stack/report-chaos-game-day-2.md)) |
 | 12  | Engineering intelligence: owners, metrics catalogue, weekly scorecard, cost and identity baselines ([roadmap wave 1](../domains/operating-model/roadmap.md#wave-1-engineering-intelligence-playbook-12)) | homelab-agents, homelab-gitops | 07 | planned |
 | 13  | Reliability: user-facing SLOs, observability kit, problem reviews, restore drills, audit log (wave 2) | homelab-agents, homelab-gitops | 12 | planned |
 | 14  | Governed autonomy: change guardrails, standard changes, change risk, version watcher (wave 3) | homelab-agents, homelab-gitops | 13 | planned |
