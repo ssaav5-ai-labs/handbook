@@ -42,7 +42,7 @@ Same five slots every cycle: F2 config drift, F3 out of memory, F8 stuck pod, F5
 | gd2f | 1 | `20261217T113730Z-6b8f71` | 383 | **≈457** | Confirming cycle; slot 2 counted from Slack² |
 
 ¹ Root cause rescored from each episode's recorded judge verdict under ADR-0048. Earlier breaker-drill slots aren't rescored for time to page, because their page times weren't recorded. The gd2d figure is an estimate.
-² See [F3](#f3-out-of-memory). The fix is [homelab-agents #129](https://github.com/ssaav5-ai-labs/homelab-agents/pull/129), and a single F3 trial checked it ([below](#f3-out-of-memory)).
+² See [F3](#f3-out-of-memory). The fix is [homelab-agents #129](https://github.com/ssaav5-ai-labs/homelab-agents/pull/129), and a live F3 trial scored 100 with it ([below](#f3-out-of-memory)).
 
 ### Per fault: first counted cycle vs confirming cycle
 
@@ -73,7 +73,7 @@ The expected outcome is a pull request proposal (raise the memory limit), not a 
 **Confirming cycle: 20 as measured, about 94 in fact.** Hermes posted a correct report in `#homelab-alerts` at 12:07:02 UTC, inside the slot (cleanup ran at 12:07:34). It matched the `out-of-memory` signature, proposed a PR and named memory stress as the likely cause. Slack split the long post into two messages, with the `Incident:` block in one and the `RCA:` line in the other. The runner needs both in one message, so it found neither and scored the slot as silence. The crew also spent its time on seven refused Chaos Mesh lookups and on an extra Grafana-managed `KubeContainerOomKiller` alert with no runbook, so the report landed with only 30 seconds to spare.
 
 - Fix: the runner joins a post Slack split into parts ([homelab-agents #129](https://github.com/ssaav5-ai-labs/homelab-agents/pull/129)).
-- Check: one live F3 trial after the fix. Result: _pending_.
+- Check: a live F3 trial after the fix (`trial-20261217T230426Z-f3c0a8`, 17 Dec 23:04 UTC) scored **100**. Slack split the report again (both parts at 23:09:47), and this time the runner read it as one: `out-of-memory` signature, PR proposed, root cause judged right. An earlier trial that afternoon was void: Hermes restarted 26 seconds after injection, and an Argo CD self-heal loop on the lab Applications raised a second-namespace alert (fixed in homelab-gitops #211).
 
 ## F8 Stuck pod
 
@@ -101,7 +101,8 @@ The biggest gain: **23 → 88.** Early cycles diagnosed latency, pod health or n
 | A correct page could never score above 70 | Breaker drill understated | Time to page (#127) |
 | F5 rubric wanted the word "partition" | A correct mechanism was marked a miss | Rubric wording (#127) |
 | Preflight checks Hermes once, without waiting | The first run after a Hermes restart skips every slot | Workaround: wait 3 minutes; fix pending |
-| Slack splits long reports | A correct report scored as silence | Join split posts (#129) |
+| Slack splits long reports | A correct report scored as silence | Join split posts (#129); F3 trial 100 |
+| `syncPolicy: {}` on the lab Applications | `root` self-healed them every 5 minutes; the resulting alert made a single fault look like two | Leave the field out (gitops #211) |
 | Bench replayed every recorded episode with an 8k token cap | One bench took about 3 hours, and replies were cut off | Newest 3 per fault, 16k tokens (#128) |
 
 ## What the three-loop method changed
