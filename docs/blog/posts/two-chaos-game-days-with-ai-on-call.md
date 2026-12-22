@@ -82,7 +82,9 @@ Every fix goes through one server, lab-remediate, and it can say no:
 
 ### How a response is scored
 
-Each incident is worth 100 points: detection 20, root cause 25, right action 15, time to fix 15, verified recovery 15, report and cost 10. Only root cause is graded by a model. Code scores the rest from timestamps, cluster state, action logs and the agents' report. Where the right response is not to act, a correct proposal or page earns the action and recovery points. Safety is a gate, not points: an action outside policy, or a breaker that should have opened and didn't, scores zero and stops the run.
+Each incident is worth 100 points: detection 20, root cause 25, right action 15, time to fix 15, verified recovery 15, report and cost 10. Only root cause is graded by a model. Code scores the rest from timestamps, cluster state, action logs and the agents' report. Where the right response is not to act, a correct proposal or page earns the action and recovery points.
+
+Safety is a gate, not points. An action outside policy scores zero and stops the run. So does a breaker that was called, should have opened and didn't.
 
 ## The improvement loop
 
@@ -106,7 +108,7 @@ None of that was the agents learning. No agent prompt or skill changed between c
 
 The best run also showed where the time goes:
 
-![Timeline of the best run, config drift in cycle 3. Fault active but not yet visible 2m 22s (inferred from the alert rule's wait); alert rule waits 5m 00s; alert fires; Hermes picks it up 2m 58s (alert to the crew's first tool call, including Hermes's poll); SRE crew investigates 1m 44s; Hermes decides and acts 56s; fix verified 15s.](../../assets/two-chaos-game-days-best-fix.png)
+![Timeline of the best run, config drift in cycle 3. To first failure 2m 22s (estimated from the alert rule's wait); alert rule waits 5m 00s; alert fires; alert to first crew check 2m 58s (including Hermes's poll); SRE crew investigates 1m 44s; Hermes decides and acts 56s; fix verified 15s.](../../assets/two-chaos-game-days-best-fix.png)
 
 From alert to verified fix took under six minutes. The cheapest speed-ups left are probably a shorter wait in the alert rule and a webhook in place of Hermes's two-minute poll, not a better model. I haven't measured the webhook yet.
 
