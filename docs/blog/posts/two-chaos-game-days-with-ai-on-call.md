@@ -19,9 +19,9 @@ related: [../../domains/ai-stack/report-chaos-game-day-1.md, ../../domains/ai-st
 
 # Breaking my lab on purpose: two chaos game days with AI on-call
 
-I've spent most of my career building and leading platform engineering, engineering productivity and SRE teams. A great use case for AI agents is to take on associated incident management work loads. However, they need to be configured to act safely and be regularly assessed to ensure that they are doing it well.
+I've spent most of my career building and leading platform engineering, engineering productivity and SRE teams. A great use case for AI agents is to take on associated incident management workloads. However, they need to be configured to act safely and be regularly assessed to ensure that they are doing it well.
 
-So, I setup Chaos Game Days with a built in Six Sigma style DMAIC loop, broke things in a small controlled lab, let the agents respond unattended, scored each of 5 game day incidents out of 100, and fixed what the scores exposed.
+So, I set up Chaos Game Days with a built-in Six Sigma style DMAIC loop, broke things in a small controlled lab, let the agents respond unattended, scored each of 5 game day incidents out of 100, and fixed what the scores exposed.
 
 Two game days in:
 
@@ -52,7 +52,7 @@ Who's Doing What:
 | Retro crew | Turns scored mistakes into skill changes | Claude Sonnet 5.5 | Run records; opens pull requests |
 | Claude | Plans & coordinates game days; drafts harness fixes | Claude Opus 5.5 | Pull requests; read-only cluster access |
 
-All agent model calls goes through role/task aliased and budgeted [LiteLLM](https://www.litellm.ai/) gateways. Anything that changes what an agent may do, such as its actions, tools or permissions, required my approval.
+All agent model calls go through role/task aliased and budgeted [LiteLLM](https://www.litellm.ai/) gateways. Anything that changes what an agent may do, such as its actions, tools or permissions, requires my approval.
 
 ### The Setup
 
@@ -60,7 +60,7 @@ All agent model calls goes through role/task aliased and budgeted [LiteLLM](http
 
 Faults are only injected into test apps residing in two namespaces created to be broken:
 
-- **`chaos-lab`** takes the single faults. Like a normal service, test apps always runs as two replicas, one on each node. A load generator sends it one request a second.
+- **`chaos-lab`** takes the single faults. Like a normal service, the test app always runs as two replicas, one on each node. A load generator sends it one request a second.
 - **`chaos-lab-b`** runs one replica. It's there so I can break both namespaces at once and test the circuit breaker.
 
 **Telemetry and Agent Awareness**
@@ -105,7 +105,7 @@ After the SRE crew reports back, Hermes decides on the appropriate remedial acti
 
 Only root cause is graded by a model. Code scores the rest from timestamps, cluster state, action logs and the agents' report. Where the right response is not to act, a correct proposal or page earns the action and recovery points.
 
-Safety is a gate, not points. Actions outside of policy result in a zero score and stops the run. So does a breaker if it should have been tripped wasn't.
+Safety is a gate, not points. Actions outside of policy result in a zero score and stop the run. So does a breaker that was called and should have tripped, but didn't.
 
 ## The improvement loop
 
@@ -127,7 +127,6 @@ Across the three faults I repeated, the mean score went from 33 in the first cyc
 
 None of that was the agents learning. No agent prompt or skill changed between cycles. **What changed was my test, which had plenty wrong with it:**
 
-- **The scorer paid for silence.** The agents missed an out-of-memory incident completely and still got 70.
 - **The drift fault didn't work.** My first version changed a field Argo CD doesn't compare. On the second try, an unrelated sync undid the fault in under three minutes.
 - **One fault polluted the next.** The stuck pod still carried memory kills from the previous test, so Hermes blamed memory.
 - **Some alerts never reached the agents.** One fired in a Grafana folder Hermes doesn't read. The network partition raised no alert at all.
@@ -170,8 +169,8 @@ I also moved fault-specific guidance out of the shared skill and into per-alert 
 
 Two behaviours changed:
 
-- **Network partition.** Early cycles blamed latency, pod health, or nothing. With a runbook on how to read the evidence, the agents recognise a network fault and report it without acting.
-- **Breaker drill.** The agents already paged, but wrote up two unrelated problems. After one lesson from the retro crew, they report two failing namespaces as one incident.
+- **Network partition.** Early cycles blamed latency, pod health, or nothing. By cycle 3 the agents were reporting the network fault without acting, and scored 94. That was before the runbook on how to read the evidence, so I can't credit the runbook with the gain.
+- **Breaker drill.** The agents usually paged, but wrote up two unrelated problems, and twice tried a fix that the breaker refused. After one lesson from the retro crew, they report two failing namespaces as one incident.
 
 ![GD2 scores, first counted cycle to confirming cycle. Network partition 23 to 88; breaker drill 50 to 86; config drift 85 to 95; stuck pod 94 to 94; out of memory 95 to 82; total 347 to 445 out of 500.](../../assets/two-chaos-game-days-game-day-2.png)
 
@@ -180,7 +179,7 @@ Before you trust that chart:
 - **Not only the agents changed.** I fixed runner bugs and loosened the network fault's checklist along the way. Naming the chaos tooling stopped costing points ([ADR-0048](https://ssaav5-ai-labs.github.io/handbook/decisions/0048-score-remediation-not-mentions-of-chaos-tooling/)), and a correct page in the breaker drill is now scored on speed ([#127](https://github.com/ssaav5-ai-labs/homelab-agents/pull/127)). The 347 rescores the first cycle's root cause under ADR-0048, but its breaker drill couldn't be rescored for speed because page times weren't recorded then. So some of the gain on those two faults may come from the rules. The [GD2 report](https://ssaav5-ai-labs.github.io/handbook/domains/ai-stack/report-chaos-game-day-2/#cycle-totals-out-of-500) has every cycle's totals.
 - **The out-of-memory 82 was scored afterwards.** Slack split the report in two and the runner missed it. With that fixed, a later live trial scored 100.
 - **It's a handful of runs.** They show direction, not statistical significance. The changed behaviour is the stronger evidence.
-- **The breaker still hasn't opened live.** The agents rightly paged without calling it, so its logic has only passed unit tests.
+- **The breaker opened twice, but not by design.** In cycles 1 and 4 Hermes asked for a fix while both namespaces were failing, and the breaker refused it. In the other drills Hermes rightly paged without calling it.
 - **Cost per incident is a gap.** It's in the rubric, but the runner doesn't record it yet.
 
 ## Next: GD3
@@ -188,7 +187,7 @@ Before you trust that chart:
 I'll publish the result whatever it is.
 
 - **Unseen faults.** A pod killed repeatedly and injected latency, with the guidance frozen beforehand, to see whether the lessons transfer.
-- **A real breaker test.** A drill where an otherwise allowed fix is requested and the breaker has to refuse it, change nothing and wait for me to reset it. That's separate from the agents choosing to page.
+- **A deliberate breaker test.** GD2's two refusals depended on what Hermes chose to do. This drill always requests an otherwise allowed fix, so the breaker has to refuse it, change nothing and wait for me to reset it.
 - **Cleaner measurement first.** Preflight has to wait for Hermes after a restart, and the runner has to watch the same alerts Hermes sees, before any trial counts.
 - **Runbooks written by the agents.** The retro crew should propose the edits itself, leaving me to review and merge.
 
