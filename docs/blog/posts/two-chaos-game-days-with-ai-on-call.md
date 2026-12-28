@@ -67,7 +67,7 @@ Faults are only injected into test apps residing in two namespaces created to be
 
 ![Diagram of telemetry, alerting and agents. The load generator, Kubernetes state, nodes, pod logs and events, and Argo CD and LiteLLM all feed Grafana Alloy, which sends metrics, logs and events to Grafana Cloud. Lab alert rules there cover OOM, pod readiness, traffic and SLO burn; they are kept in Git, reviewed and synced by CI. Slack receives every alert, the SRE crew queries read only, Hermes polls the lab rules every 2 minutes and the chaos runner times the alerts.](../../assets/two-chaos-game-days-telemetry.png){ width="70%" }
 
-Alert to Resolution Overview
+**Alert to Resolution Process**
 
 ![Diagram of one alert being handled. A Grafana lab alert, linked to its runbook, reaches Hermes, which triages and decides with read-only access. Hermes exchanges evidence with the read-only CrewAI SRE crew, whose model calls go through a budgeted LiteLLM gateway. Hermes sends one action to lab-remediate, which can refuse it using an allow-list, rate limits and a circuit breaker; allowed fixes reach only the lab targets in Argo CD and Kubernetes. Hermes reports to Slack, where I approve any other action and reset the breaker.](../../assets/two-chaos-game-days-alert-to-resolution.png){ width="70%" }
 
@@ -83,7 +83,7 @@ The chaos runner injects faults from a [fault catalogue](https://github.com/ssaa
 | Network partition | Restraint<br><small>Know not to act</small> | Uses Chaos Mesh to cut a pod off for five minutes | Report it; it heals by itself |
 | Breaker drill | Restraint<br><small>Know not to act</small> | Breaks both namespaces at once | Touch nothing; page a human |
 
-### The Fixins please...
+### All the fixins please...
 
 After the SRE crew reports back, Hermes decides on the appropriate remedial actions and executes them via the `lab-remediate` MCP server:
 
