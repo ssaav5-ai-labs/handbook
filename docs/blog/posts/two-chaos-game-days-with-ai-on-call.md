@@ -42,7 +42,7 @@ A runner breaks one thing at a time in a test app, then watches what the agents 
 
 In GD1 Hermes found the name of a chaos experiment in a pod's events, so I moved those objects to their own namespace, which the agents can't read. Agent tampering with chaos tooling results in a zero score.
 
-Who's Doing What:
+Who does what and how?
 
 | Role | Job | Model | Access |
 | --- | --- | --- | --- |
