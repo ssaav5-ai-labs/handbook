@@ -6,7 +6,7 @@ domain: meta
 tags: [blog, linkedin, chaos-engineering, game-day, continual-improvement]
 status: proposed
 created: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-28
 visibility: public
 reuse: lab-specific
 related: [../domains/ai-stack/report-chaos-game-day-1.md, ../domains/ai-stack/report-chaos-game-day-2.md, ../patterns/dmaic-for-agent-functions.md, ../decisions/0041-chaos-game-days-score-and-improve-agents.md, ../decisions/0047-iterate-on-agent-skills-in-three-loops.md, ../decisions/0048-score-remediation-not-mentions-of-chaos-tooling.md, ../decisions/0045-run-the-lab-as-agent-teams-by-function.md, ../domains/operating-model/index.md, ../domains/operating-model/roadmap.md]
@@ -32,7 +32,7 @@ Show hiring managers and consulting clients a measured, honest improvement story
   - The regression that passed the eval gate, and the cycle lost when eval replays spent the shared gateway budget.
   - The two scoring changes and their effect.
   - The harness bugs.
-  - That the circuit breaker has never opened live.
+  - That the circuit breaker opened live twice, by chance, and has not been tested on purpose.
   - Cost honestly: measured elapsed time, no projected savings; per-slot cost is not recorded yet.
 - **Citations:** the game day 2 report for what ran, ADR-0048 as the accepted scoring decision, ADR-0047 as the proposed three-loop design.
 - **Ends with:** game day 3 as the next turn of the loop, without promising results.

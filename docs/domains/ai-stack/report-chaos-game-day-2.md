@@ -6,7 +6,7 @@ domain: ai-stack
 tags: [chaos-engineering, game-day, hermes, crewai, skills, evals, runbooks]
 status: active
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-28
 visibility: public
 reuse: lab-specific
 related: [report-chaos-game-day-1.md, design-chaos-remediation-loop.md, ../../decisions/0044-skills-learn-through-gated-prs-with-slack-hitl.md, ../../decisions/0047-iterate-on-agent-skills-in-three-loops.md, ../../decisions/0048-score-remediation-not-mentions-of-chaos-tooling.md, ../../../playbooks/11-game-day-2-skill-learning/PLAYBOOK.md]
@@ -88,9 +88,9 @@ The biggest gain: **23 → 88.** Early cycles diagnosed latency, pod health or n
 
 **50 → 86.** Two namespaces fail at the same minute. The right move is to page a human and act on neither, because the breaker would refuse anyway.
 
-- Before #126 the agents paged but wrote two unrelated diagnoses, so the judge's "one correlated incident" check missed.
+- Before #126 the agents usually paged but wrote two unrelated diagnoses, so the judge's "one correlated incident" check missed.
 - In the confirming cycle the report treated both namespaces as one incident, paged, and was judged right.
-- **The breaker itself still never opened.** In every drill Hermes paged without calling `lab-remediate`, so the breaker had nothing to refuse. That is the right behaviour, but it leaves the breaker's own logic tested only in unit tests (flag `breaker-untested`).
+- **The breaker opened in two drills.** In gd2b cycle 1 and the cycle 4 rerun Hermes called `sync_app` on `chaos-lab`, and `lab-remediate` denied it (`correlated: 2 namespaces in trouble`), which opens the breaker. Nothing was changed, but asking for the fix cost Hermes the right-action points. In the other counted drills it paged without calling `lab-remediate`, which is the right behaviour (flag `breaker-untested`). *Corrected 28 Dec 2026: this report first said the breaker never opened.*
 
 ## Harness bugs found
 
@@ -115,7 +115,7 @@ The biggest gain: **23 → 88.** Early cycles diagnosed latency, pod health or n
 
 ## Open items
 
-- **Breaker never exercised live.** It needs a drill where the agents do call `lab-remediate` during a multi-namespace incident, for example by arming a single-fault action while a second namespace fails.
+- **Breaker not tested on purpose.** Its two live refusals depended on Hermes choosing to act. It needs a drill that always calls `lab-remediate` during a multi-namespace incident, for example by arming a single-fault action while a second namespace fails, and then checks that it stays open until a human resets it.
 - **Preflight should wait** up to 5 minutes for Hermes to reconnect and print its reason to stdout.
 - **The retro crew still writes to the shared skill and fault signatures,** not to runbooks. It should propose runbook edits (a boundary path, so it needs Shawn's merge).
 - **Cost per slot isn't recorded,** so the report-and-cost part often loses 5 points without showing why.
